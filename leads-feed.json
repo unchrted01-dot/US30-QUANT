@@ -1,0 +1,39 @@
+{
+  "updatedAt": "2026-12-31 02:15 PHT",
+  "approvedBy": "Lead 05 - Risk",
+  "sessions": {
+    "tokyo": {
+      "htf": "BULLISH",
+      "sweep": "BULLISH",
+      "trigger3m": "BULLISH",
+      "wickHigh": 49514,
+      "wickLow": 47713,
+      "entry": 47950,
+      "sl": 47660,
+      "tp": 48530,
+      "status": "APPROVED"
+    },
+    "london": {
+      "htf": "NEUTRAL",
+      "sweep": "BEARISH",
+      "trigger3m": "BEARISH",
+      "wickHigh": 49514,
+      "wickLow": 47713,
+      "entry": 49210,
+      "sl": 49565,
+      "tp": 48500,
+      "status": "APPROVED"
+    },
+    "us": {
+      "htf": "BULLISH",
+      "sweep": "BULLISH",
+      "trigger3m": "BULLISH",
+      "wickHigh": 49514,
+      "wickLow": 47713,
+      "entry": 48120,
+      "sl": 47685,
+      "tp": 48990,
+      "status": "APPROVED"
+    }
+  }
+}
