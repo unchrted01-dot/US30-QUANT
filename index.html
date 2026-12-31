@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.9 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.10 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -368,8 +368,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.9</h1>
-          <div class="sub">3D Orbital HUD // Stream + Poll + Bridge Price Sync</div>
+          <h1>US30-QUANT v4.10</h1>
+          <div class="sub">3D Orbital HUD // Seeded Candles + External/Fallback Tick Sync</div>
         </div>
       </div>
 
@@ -447,7 +447,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.9 • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code> • Optional <code>?stream=wss://...</code>
+      US30-QUANT v4.10 • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code> • Optional <code>?stream=wss://...</code>
     </footer>
   </div>
 
@@ -470,7 +470,7 @@
     let selectedOrbIndex = 0;
     let latestFeedData = null;
     let activeCalcKey = null;
-    let lastTickMs = 0;
+    let lastExternalTickMs = 0;
 
     const SESSION_SPECS = {
       tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, slBufferPts: 30, volScale: 0.72 },
@@ -486,10 +486,10 @@
 
     function makeSeedSeries(center, isBull, scale = 1) {
       const out = [];
-      let cur = center + (isBull ? -36 * scale : 36 * scale);
+      let cur = center + (isBull ? -48 * scale : 48 * scale);
       for (let i = 0; i < 12; i++) {
-        const wave = Math.sin(i * 0.9) * 14 * scale;
-        const step = (isBull ? 4 : -4) * scale + wave * 0.22;
+        const wave = Math.sin(i * 0.9) * 18 * scale;
+        const step = (isBull ? 5.2 : -5.2) * scale + wave * 0.25;
         cur = +(cur + step).toFixed(1);
         out.push(cur);
       }
@@ -504,14 +504,22 @@
       barSeries: { tokyo: [], london: [], us: [] }
     };
 
-    function ingestPrice(px, sourceLabel = "LIVE", { reanchor = true, notify = false } = {}) {
+    function ensureBarSeries(key, center, isBull = false) {
+      if (!livePriceState.barSeries[key]?.length) {
+        const scale = SESSION_META[key]?.volScale || 1;
+        livePriceState.barSeries[key] = makeSeedSeries(center, isBull, scale);
+      }
+      return livePriceState.barSeries[key];
+    }
+
+    function ingestPrice(px, sourceLabel = "LIVE", { reanchor = true, notify = false, external = true } = {}) {
       const num = Number(px);
       if (!Number.isFinite(num) || num <= 10000) return;
 
       const prev = livePriceState.price ?? num;
       livePriceState.prevPrice = prev;
       livePriceState.price = +num.toFixed(1);
-      lastTickMs = Date.now();
+      if (external) lastExternalTickMs = Date.now();
 
       document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, {
         minimumFractionDigits: 1,
@@ -525,17 +533,14 @@
       const data = latestFeedData || FALLBACK;
       ["tokyo", "london", "us"].forEach((key) => {
         if (getSessionState(key) === "CLOSED") return;
-        const scale = SESSION_META[key]?.volScale || 1;
-        if (!livePriceState.barSeries[key]?.length) {
-          livePriceState.barSeries[key] = makeSeedSeries(livePriceState.price, false, scale);
+        const s = data.sessions?.[key];
+        const isBull = String(s?.trigger3m || s?.htf || "").toUpperCase().includes("BULL");
+        const series = ensureBarSeries(key, livePriceState.price, isBull);
+        if (Math.random() < 0.25 || Math.abs(livePriceState.price - series[series.length - 1]) > 140) {
+          series.shift();
+          series.push(livePriceState.price);
         } else {
-          const series = livePriceState.barSeries[key];
-          if (Math.abs(livePriceState.price - series[series.length - 1]) > 180) {
-            series.shift();
-            series.push(livePriceState.price);
-          } else {
-            series[series.length - 1] = livePriceState.price;
-          }
+          series[series.length - 1] = livePriceState.price;
         }
       });
 
@@ -551,14 +556,14 @@
         showToast("Enter a valid US30 price");
         return;
       }
-      ingestPrice(val, "MANUAL", { reanchor: true, notify: true });
+      ingestPrice(val, "MANUAL", { reanchor: true, notify: true, external: true });
     }
 
     function handleBridgePayload(d, defaultSrc) {
       if (!d || typeof d !== "object") return;
       const px = d.price ?? d.livePrice ?? d.last ?? d.close;
       if (Number.isFinite(Number(px))) {
-        ingestPrice(Number(px), d.source || defaultSrc, { reanchor: true, notify: false });
+        ingestPrice(Number(px), d.source || defaultSrc, { reanchor: true, notify: false, external: true });
       }
     }
 
@@ -580,12 +585,25 @@
             handleBridgePayload(JSON.parse(ev.data), "WS");
           } catch {
             const n = Number(ev.data);
-            if (Number.isFinite(n)) ingestPrice(n, "WS", { reanchor: true });
+            if (Number.isFinite(n)) ingestPrice(n, "WS", { reanchor: true, external: true });
           }
         };
       } catch {
         // Ignore invalid stream URL
       }
+    }
+
+    function tickFallbackMotion() {
+      if (Date.now() - lastExternalTickMs < 8000) return;
+      const anyLive = ["tokyo", "london", "us"].some(isSessionLive);
+      if (!anyLive) return;
+
+      const base = Number.isFinite(livePriceState.price)
+        ? livePriceState.price
+        : Number(latestFeedData?.sessions?.us?.entry || 49305);
+      const drift = (Math.random() - 0.5) * 14;
+      const next = Math.max(40000, Math.min(60000, Number((base + drift).toFixed(1))));
+      ingestPrice(next, "DRIFT_SIM", { reanchor: false, notify: false, external: false });
     }
 
     function getPhtHour() {
@@ -718,9 +736,7 @@
 
     function captureFreezeSnapshot(key, s, force = false) {
       if (!force && livePriceState.frozenSnapshots[key]) return;
-      const baseSeries = (livePriceState.barSeries[key] && livePriceState.barSeries[key].length)
-        ? livePriceState.barSeries[key]
-        : makeSeedSeries(Number(s.entry || livePriceState.price || 0), false, SESSION_META[key]?.volScale || 1);
+      const baseSeries = ensureBarSeries(key, Number(s.entry || livePriceState.price || 49305), false);
 
       livePriceState.frozenSnapshots[key] = {
         series: [...baseSeries],
@@ -766,19 +782,16 @@
         const bufferPts = Number(s.slBufferPts ?? def.slBufferPts ?? 30);
         const isBull    = String(s.trigger3m || s.htf || "").toUpperCase().includes("BULL");
 
+        const series = ensureBarSeries(key, px, isBull);
         const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.zoneLow == null || s.zoneHigh == null;
         const drifted = Math.abs(px - Number(s.entry)) > maxDriftPts;
         if (!force && !missingLevels && !drifted) return;
 
-        if (!livePriceState.barSeries[key]?.length) {
-          livePriceState.barSeries[key] = makeSeedSeries(px, isBull, def.volScale);
-        }
-
-        const zone  = getFreshResistanceZone(livePriceState.barSeries[key], s, px, isBull);
+        const zone  = getFreshResistanceZone(series, s, px, isBull);
         const entry = +(isBull ? zone.high : zone.low + (zone.high - zone.low) * 0.35).toFixed(1);
         const { topWick, lowWick, sl } = computeWickAnchoredSl(
           isBull,
-          livePriceState.barSeries[key],
+          series,
           { ...s, zoneLow: zone.low, zoneHigh: zone.high },
           entry,
           bufferPts
@@ -803,8 +816,8 @@
     }
 
     function getSessionWicks(s) {
-      const hi = Number(s.wickHigh) || ((livePriceState.price || 49300) + 360);
-      const lo = Number(s.wickLow)  || ((livePriceState.price || 49300) - 360);
+      const hi = Number(s.wickHigh) || ((livePriceState.price || 49305) + 360);
+      const lo = Number(s.wickLow)  || ((livePriceState.price || 49305) - 360);
       const span = Math.max(1, hi - lo);
       const d1High = Number(s.d1High ?? hi);
       const d1Low  = Number(s.d1Low  ?? lo);
@@ -868,14 +881,16 @@
       const scale = (SESSION_SPECS[key] && SESSION_SPECS[key].volScale) || 1;
       const isFrozen = sessionState === "CLOSED";
       const chartTop = 42, chartBot = 214, span = chartBot - chartTop;
+      const isBull = String(sessionObj?.trigger3m || sessionObj?.htf || "").toUpperCase().includes("BULL");
 
       const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
         ? livePriceState.frozenSnapshots[key].series
-        : (livePriceState.barSeries[key]?.length ? livePriceState.barSeries[key] : [entry]);
+        : ensureBarSeries(key, Number(entry || livePriceState.price || 49305), isBull);
+
       const hasLive = Number.isFinite(livePriceState.price);
       const lastPrice = isFrozen
         ? Number(closes[closes.length - 1] ?? entry)
-        : (hasLive ? Number(livePriceState.price) : Number(entry));
+        : (hasLive ? Number(livePriceState.price) : Number(closes[closes.length - 1] ?? entry));
 
       const entryNum = Number(entry) || lastPrice;
       const slNum    = Number(sl)    || entryNum;
@@ -914,15 +929,15 @@
         : "";
 
       const candles = closes.map((closeP, i) => {
-        const prevP = i === 0 ? Number(closes[0]) - (isBuy ? -6 : 6) : Number(closes[i - 1]);
+        const prevP = i === 0 ? Number(closes[0]) - (isBuy ? -7 : 7) : Number(closes[i - 1]);
         const openP = (prevP + Number(closeP)) / 2;
         const o = toY(openP);
         const c = toY(closeP);
         const body = Math.abs(c - o);
-        const minBody = i === closes.length - 1 ? 8 : 5;
+        const minBody = i === closes.length - 1 ? 9 : 6;
         const drawH = Math.max(minBody, Math.min(34, body));
         const topY = body < minBody ? (o + c) / 2 - drawH / 2 : Math.min(o, c);
-        const wickPad = (6 + ((i * 5) % 8)) * scale;
+        const wickPad = (7 + ((i * 5) % 9)) * scale;
         const h = Math.max(chartTop, topY - wickPad);
         const l = Math.min(chartBot, topY + drawH + wickPad);
         const col = closeP >= openP ? "#10b981" : "#f43f5e";
@@ -934,7 +949,7 @@
 
       const prevPx = livePriceState.prevPrice ?? lastPrice;
       const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= prevPx ? "#38bdf8" : "#f472b6");
-      const tagText = isFrozen ? "3M FROZEN" : (hasLive ? "3M SYNC" : "3M WAIT");
+      const tagText = isFrozen ? "3M FROZEN" : ((Date.now() - lastExternalTickMs < 8000) ? "3M SYNC" : "3M SIM");
       const pxBadgeY = Math.abs(liveY - entryY) < 16
         ? (liveY <= entryY ? liveY - 22 : liveY + 10)
         : (liveY - 9);
@@ -1186,7 +1201,7 @@
 
     function renderSessions(data) {
       const sessions = data.sessions || {};
-      const fallbackAnchor = Number.isFinite(livePriceState.price) ? livePriceState.price : 49300;
+      const activePx = Number.isFinite(livePriceState.price) ? livePriceState.price : null;
       document.getElementById("sessionsGrid").innerHTML = ["tokyo", "london", "us"].map(key => {
         const s = sessions[key];
         if (!s) return "";
@@ -1197,7 +1212,8 @@
         if (isFrozen) captureFreezeSnapshot(key, s, false);
 
         const snap = isFrozen ? livePriceState.frozenSnapshots[key] : null;
-        const entryVal = Number(snap?.entry ?? s.entry ?? fallbackAnchor);
+        const baseAnchor = activePx ?? Number(snap?.entry ?? s.entry);
+        const entryVal = Number(snap?.entry ?? s.entry ?? baseAnchor);
         const slVal    = Number(snap?.sl ?? s.sl ?? (entryVal + 110));
         const tpVal    = Number(snap?.tp ?? s.tp ?? (entryVal - 190));
         const hiVal    = Number(snap?.wickHigh ?? s.wickHigh ?? (entryVal + 220));
@@ -1287,7 +1303,7 @@
 
         const feedPx = Number(data.livePrice ?? data.spot);
         if (Number.isFinite(feedPx) && feedPx > 10000) {
-          ingestPrice(feedPx, data.updatedAt || "JSON_FEED", { reanchor: true, notify: false });
+          ingestPrice(feedPx, data.updatedAt || "JSON_FEED", { reanchor: true, notify: false, external: true });
         } else {
           anchorIfDrifted(data, livePriceState.price, 120, true);
           renderQuad(data);
@@ -1298,7 +1314,7 @@
         text.textContent = "FEED SYNCED";
       } catch {
         dot.className = "dot warn";
-        text.textContent = (Date.now() - lastTickMs < 15000) ? "BRIDGE SYNC" : "WAITING TV/FEED";
+        text.textContent = (Date.now() - lastExternalTickMs < 8000) ? "BRIDGE SYNC" : "SIM / WAITING";
         if (!latestFeedData) latestFeedData = FALLBACK;
         renderQuad(latestFeedData);
         renderSessions(latestFeedData);
@@ -1313,6 +1329,7 @@
     connectOptionalStream();
     loadFeed();
     setInterval(loadFeed, 2000);
+    setInterval(tickFallbackMotion, 1600);
   </script>
 </body>
 </html>
