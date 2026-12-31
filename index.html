@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.0 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.1 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -495,8 +495,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.0</h1>
-          <div class="sub">3D Orbital HUD // Dynamic Live-Anchored Intraday Bias</div>
+          <h1>US30-QUANT v4.1</h1>
+          <div class="sub">3D Orbital HUD // Focused ENTRY-TP-SL Live Candle Engine</div>
         </div>
       </div>
 
@@ -538,7 +538,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>Live Cyan Blink • Auto-Reanchored Intraday Levels &amp; 1D/4H/3m Wicks</span>
+      <span>Live Cyan Blink • Focused ENTRY / TP / SL Zones &amp; 3m Candles</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -572,7 +572,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.0 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.1 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -606,9 +606,9 @@
       price: 49774.9,
       prevPrice: 49774.9,
       barSeries: {
-        tokyo:  Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 4).toFixed(1)),
-        london: Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 5).toFixed(1)),
-        us:     Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 6).toFixed(1))
+        tokyo:  Array.from({ length: 12 }, (_, i) => +(49774.9 + (i - 11) * 7).toFixed(1)),
+        london: Array.from({ length: 12 }, (_, i) => +(49774.9 + (i - 11) * 9).toFixed(1)),
+        us:     Array.from({ length: 12 }, (_, i) => +(49774.9 + (i - 11) * 12).toFixed(1))
       }
     };
 
@@ -708,7 +708,7 @@
         });
 
         livePriceState.barSeries[key] = Array.from({ length: 12 }, (_, i) =>
-          +(px + (isBull ? (i - 11) * 4 : (11 - i) * 4) + (Math.random() - 0.5) * 8).toFixed(1)
+          +(px + (isBull ? (i - 11) * 8 : (11 - i) * 8) + (Math.random() - 0.5) * 18).toFixed(1)
         );
       });
     }
@@ -777,66 +777,106 @@
 
     function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj) {
       const scale = (SESSION_SPECS[key] && SESSION_SPECS[key].volScale) || 1;
-      const chartTop = 44, chartBot = 204, span = chartBot - chartTop;
-
-      const w = getSessionWicks(sessionObj || { wickHigh, wickLow });
-      const lo = Number(wickLow) || (livePriceState.price - 360);
-      const hi = Number(wickHigh) || (livePriceState.price + 360);
-      const toY = (p) => {
-        const ratio = Math.max(0, Math.min(1, (Number(p) - lo) / Math.max(1, hi - lo)));
-        return chartBot - ratio * span;
-      };
-
-      const wickLines = w.levels.map(lvl => {
-        const y = toY(lvl.price).toFixed(1);
-        const stroke = lvl.tf === "1D" ? "#38bdf8" : lvl.tf === "4H" ? "#f59e0b" : "#64748b";
-        const opacity = lvl.tf === "1D" ? "0.48" : lvl.tf === "4H" ? "0.38" : "0.32";
-        return `<line x1="24" y1="${y}" x2="616" y2="${y}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-dasharray="4 4" stroke-width="1"/>
-                <text x="614" y="${(Number(y) - 3).toFixed(1)}" text-anchor="end" fill="${stroke}" font-family="monospace" font-size="9">${lvl.tf} WICK</text>`;
-      }).join("");
+      const chartTop = 42, chartBot = 214, span = chartBot - chartTop;
 
       const closes = livePriceState.barSeries[key] || Array(12).fill(livePriceState.price);
+      const lastPrice = Number(closes[closes.length - 1] ?? entry);
+
+      const entryNum = Number(entry) || lastPrice;
+      const slNum    = Number(sl)    || entryNum;
+      const tpNum    = Number(tp)    || entryNum;
+      const isBuy    = tpNum >= entryNum;
+
+      const coreMin = Math.min(entryNum, slNum, tpNum, ...closes);
+      const coreMax = Math.max(entryNum, slNum, tpNum, ...closes);
+      const rawSpan = Math.max(60, coreMax - coreMin);
+      const pad     = rawSpan * 0.14;
+      const viewLo  = coreMin - pad;
+      const viewHi  = coreMax + pad;
+
+      const toY = (p) => {
+        const ratio = (Number(p) - viewLo) / Math.max(1, viewHi - viewLo);
+        const clamped = Math.max(0.03, Math.min(0.97, ratio));
+        return chartBot - clamped * span;
+      };
+
+      const entryY = toY(entryNum);
+      const slY    = toY(slNum);
+      const tpY    = toY(tpNum);
+      const liveY  = toY(lastPrice);
+
+      const tpTop = Math.min(entryY, tpY), tpH = Math.max(4, Math.abs(tpY - entryY));
+      const slTop = Math.min(entryY, slY), slH = Math.max(4, Math.abs(slY - entryY));
+
+      const w = getSessionWicks(sessionObj || { wickHigh, wickLow });
+      const wickOverlays = w.levels
+        .filter((lvl) => lvl.price >= viewLo && lvl.price <= viewHi)
+        .map((lvl) => {
+          const y = toY(lvl.price).toFixed(1);
+          const stroke = lvl.tf === "1D" ? "#38bdf8" : lvl.tf === "4H" ? "#f59e0b" : "#94a3b8";
+          return `<line x1="24" y1="${y}" x2="616" y2="${y}" stroke="${stroke}" stroke-opacity="0.28" stroke-dasharray="3 5" stroke-width="1"/>
+                  <text x="28" y="${(Number(y) - 3).toFixed(1)}" fill="${stroke}" font-family="monospace" font-size="8.5">${lvl.tf} ${lvl.price.toFixed(0)}</text>`;
+        })
+        .join("");
+
       const candles = closes.map((closeP, i) => {
-        const openP = i === 0 ? Number(entry) : closes[i - 1];
+        const openP = i === 0 ? entryNum : Number(closes[i - 1]);
         const o = toY(openP);
         const c = toY(closeP);
-        const tail = (10 + ((i * 7) % 14)) * scale;
-        const h = Math.max(chartTop, Math.min(o, c) - tail * 0.55);
-        const l = Math.min(chartBot, Math.max(o, c) + tail * 0.55);
+        const body = Math.abs(c - o);
+        const minBody = i === closes.length - 1 ? 9 : 6;
+        const drawH = Math.max(minBody, body);
+        const topY = body < minBody ? (o + c) / 2 - drawH / 2 : Math.min(o, c);
+        const wickPad = (7 + ((i * 5) % 9)) * scale;
+        const h = Math.max(chartTop, topY - wickPad);
+        const l = Math.min(chartBot, topY + drawH + wickPad);
         const col = closeP >= openP ? "#10b981" : "#f43f5e";
-        const x = 44 + i * 47;
-        const strokeW = i === closes.length - 1 ? "2.4" : "1.8";
-        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="${strokeW}"/>
-                <rect x="${x}" y="${Math.min(o, c).toFixed(1)}" width="14" height="${Math.max(4, Math.abs(c - o)).toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${i === closes.length - 1 ? "1" : "0.9"}"/>`;
+        const x = 44 + i * 44;
+        const isLast = i === closes.length - 1;
+        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="${isLast ? "2.4" : "1.7"}"/>
+                <rect x="${x}" y="${topY.toFixed(1)}" width="14" height="${drawH.toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${isLast ? "1" : "0.9"}"/>`;
       }).join("");
 
-      const lastPrice = closes[closes.length - 1];
-      const liveY = toY(lastPrice).toFixed(1);
-      const entryY = toY(entry).toFixed(1);
-      const slY = toY(sl).toFixed(1);
-      const tpY = toY(tp).toFixed(1);
       const liveColor = lastPrice >= livePriceState.prevPrice ? "#38bdf8" : "#f472b6";
 
       return `<svg class="snip-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="bg-${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#071124"/><stop offset="100%" stop-color="#030711"/></linearGradient></defs>
+        <defs>
+          <linearGradient id="bg-${key}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#071124"/>
+            <stop offset="100%" stop-color="#030711"/>
+          </linearGradient>
+        </defs>
         <rect width="640" height="248" fill="url(#bg-${key})"/>
-        ${wickLines}
-        <line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 4" stroke-opacity="0.7"/>
-        <line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/>
-        <line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+
+        <rect x="24" y="${tpTop.toFixed(1)}" width="592" height="${tpH.toFixed(1)}" fill="#10b981" fill-opacity="0.14"/>
+        <rect x="24" y="${slTop.toFixed(1)}" width="592" height="${slH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.15"/>
+
+        ${wickOverlays}
+
+        <line x1="24" y1="${tpY.toFixed(1)}" x2="616" y2="${tpY.toFixed(1)}" stroke="#10b981" stroke-width="1.3" stroke-dasharray="5 3"/>
+        <text x="612" y="${(tpY - 4).toFixed(1)}" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">TP ${tpNum.toFixed(1)}</text>
+
+        <line x1="24" y1="${entryY.toFixed(1)}" x2="616" y2="${entryY.toFixed(1)}" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="612" y="${(entryY - 4).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-family="monospace" font-size="9.5" font-weight="bold">ENTRY ${entryNum.toFixed(1)}</text>
+
+        <line x1="24" y1="${slY.toFixed(1)}" x2="616" y2="${slY.toFixed(1)}" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="612" y="${(slY + 12).toFixed(1)}" text-anchor="end" fill="#fda4af" font-family="monospace" font-size="9.5" font-weight="bold">SL ${slNum.toFixed(1)}</text>
+
         ${candles}
-        <line x1="24" y1="${liveY}" x2="616" y2="${liveY}" stroke="${liveColor}" stroke-width="1.5" stroke-dasharray="2 2"/>
-        <rect x="536" y="${Number(liveY) - 9}" width="78" height="17" rx="3" fill="${liveColor}"/>
-        <text x="610" y="${Number(liveY) + 3}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">${Number(lastPrice).toFixed(1)}</text>
-        <text x="24" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">${label} • ${dir} 3M LIVE</text>
-        <text x="616" y="22" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">PX:${Number(lastPrice).toFixed(1)} SL:${sl} TP:${tp}</text>
+
+        <line x1="24" y1="${liveY.toFixed(1)}" x2="616" y2="${liveY.toFixed(1)}" stroke="${liveColor}" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <rect x="528" y="${(liveY - 9).toFixed(1)}" width="86" height="17" rx="3" fill="${liveColor}"/>
+        <text x="610" y="${(liveY + 3).toFixed(1)}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">PX ${lastPrice.toFixed(1)}</text>
+
+        <text x="24" y="21" fill="#38bdf8" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${isBuy ? "TP↑" : "TP↓"})</text>
+        <text x="616" y="21" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10">E:${entryNum.toFixed(0)} SL:${slNum.toFixed(0)} TP:${tpNum.toFixed(0)}</text>
       </svg>`;
     }
 
     function tickLivePrices() {
       const data = latestFeedData || FALLBACK;
       livePriceState.prevPrice = livePriceState.price;
-      const drift = (Math.random() - 0.51) * 18.5;
+      const drift = (Math.random() - 0.51) * 26;
       livePriceState.price = Math.max(40000, Math.min(60000, Number((livePriceState.price + drift).toFixed(1))));
       document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -847,8 +887,8 @@
         const s = sessions[key];
         if (!s) return;
         const series = livePriceState.barSeries[key];
-        const nextClose = Number((livePriceState.price + (Math.random() - 0.5) * 8).toFixed(1));
-        if (Math.random() < 0.22) {
+        const nextClose = Number((livePriceState.price + (Math.random() - 0.5) * 28).toFixed(1));
+        if (Math.random() < 0.24) {
           series.shift();
           series.push(nextClose);
         } else {
