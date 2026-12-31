@@ -146,7 +146,7 @@
       font-size: 0.74rem;
       color: var(--muted);
     }
-    .tf-group { display: flex; gap: 6px; }
+    .tf-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .tf-btn {
       background: rgba(2, 6, 23, 0.88);
       border: 1px solid var(--border);
@@ -382,6 +382,7 @@
           <button class="tf-btn active" data-tf="3" onclick="setTvInterval('3', this)">3M</button>
           <button class="tf-btn" data-tf="240" onclick="setTvInterval('240', this)">4H</button>
           <button class="tf-btn" data-tf="1D" onclick="setTvInterval('1D', this)">1D</button>
+          <a class="tf-btn" style="text-decoration:none;border-color:var(--emerald);color:var(--emerald);" href="https://www.tradingview.com/chart/l8fVp6Rb/" target="_blank" rel="noopener">OPEN MY INDICATORS ↗</a>
         </div>
       </div>
       <div id="tvContainer"></div>
