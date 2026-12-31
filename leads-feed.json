@@ -1,39 +1,49 @@
 {
-  "updatedAt": "2026-12-31 02:15 PHT",
+  "updatedAt": "2026-12-31 19:29 PHT",
   "approvedBy": "Lead 05 - Risk",
+  "priority": "TECHNICAL_ANALYST_INTRADAY",
   "sessions": {
     "tokyo": {
-      "htf": "BULLISH",
-      "sweep": "BULLISH",
-      "trigger3m": "BULLISH",
-      "wickHigh": 49514,
-      "wickLow": 47713,
-      "entry": 47950,
-      "sl": 47660,
-      "tp": 48530,
-      "status": "APPROVED"
-    },
-    "london": {
-      "htf": "NEUTRAL",
+      "mode": "INTRADAY_3M",
+      "timeframe": "1D/4H Short -> 3m Fresh S/R (100-200 pts)",
+      "htf": "BEARISH",
       "sweep": "BEARISH",
       "trigger3m": "BEARISH",
-      "wickHigh": 49514,
-      "wickLow": 47713,
+      "wickHigh": 50600,
+      "wickLow": 49600,
+      "entry": 49940,
+      "sl": 50040,
+      "tp": 49760,
+      "status": "APPROVED",
+      "snip": "./snips/tokyo-3m.png"
+    },
+    "london": {
+      "mode": "INTRADAY_3M",
+      "timeframe": "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)",
+      "htf": "BEARISH",
+      "sweep": "BEARISH",
+      "trigger3m": "BEARISH",
+      "wickHigh": 50585,
+      "wickLow": 49600,
       "entry": 49210,
-      "sl": 49565,
-      "tp": 48500,
-      "status": "APPROVED"
+      "sl": 49350,
+      "tp": 48930,
+      "status": "APPROVED",
+      "snip": "./snips/london-3m.png"
     },
     "us": {
-      "htf": "BULLISH",
-      "sweep": "BULLISH",
-      "trigger3m": "BULLISH",
-      "wickHigh": 49514,
-      "wickLow": 47713,
-      "entry": 48120,
-      "sl": 47685,
-      "tp": 48990,
-      "status": "APPROVED"
+      "mode": "INTRADAY_3M",
+      "timeframe": "1D/4H Short -> Wide Range R1 to S1 Expansion",
+      "htf": "BEARISH",
+      "sweep": "BEARISH",
+      "trigger3m": "BEARISH",
+      "wickHigh": 50600,
+      "wickLow": 49600,
+      "entry": 50120,
+      "sl": 50540,
+      "tp": 49360,
+      "status": "APPROVED",
+      "snip": "./snips/us-3m.png"
     }
   }
 }
