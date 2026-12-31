@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.13 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.14 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -372,18 +372,18 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.13</h1>
-          <div class="sub">3D Orbital HUD // TradingView Entry Ref + Node 2 (EON 2) Sync</div>
+          <h1>US30-QUANT v4.14</h1>
+          <div class="sub">3D Orbital HUD // Locked Session Bias + TV Entry Ref</div>
         </div>
       </div>
 
       <div class="hud-metrics">
-        <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">EON 2 ALIGNED</span></div>
+        <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">LOCKED</span></div>
         <div class="pill live-price"><span>US30:</span><strong id="livePriceVal">—</strong></div>
         <input type="number" step="0.1" id="tvPriceInput" class="tv-sync-input" placeholder="Paste PX" aria-label="TradingView US30 Price" />
         <button class="btn-sync" onclick="applyTvPriceFromInput()">SET PX</button>
         <div class="pill"><span>PHT:</span><strong id="clockPht">--:--:--</strong></div>
-        <div class="pill"><span>SRC:</span><strong id="updatedAt">EON_2</strong></div>
+        <div class="pill"><span>SRC:</span><strong id="updatedAt">LOCKED</strong></div>
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
       </div>
     </header>
@@ -407,12 +407,12 @@
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
-      <span>Node 2 (EON 2) Owns Per-Tick Session Price Alignment</span>
+      <span>Node 2 (EON 2) Locks Levels Until Real Price Drift (&gt;120 pts)</span>
     </div>
     <section class="quad-grid" id="quadGrid"></section>
     <div class="orb-inspector pop-3d" id="orbInspector">
       <span>ACTIVE ORB: <strong style="color:var(--cyan)" id="orbDetailTitle">QUAD 02 — EON 2 Wick Aligner</strong></span>
-      <span id="orbDetailBody">Node 2 (EON 2) aligns every session entry, SL, and TP to the TradingView tick price.</span>
+      <span id="orbDetailBody">Session entries, SL, TP, and R:R stay locked unless TradingView drifts beyond 120 pts.</span>
     </div>
 
     <div class="sec-title">
@@ -451,7 +451,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.13 • Snip Images Removed • TV Entry Reference + Node 2 (EON 2) Tick Aligner Active
+      US30-QUANT v4.14 • No Synthetic Tick Flicker • Levels Locked to Real TV Price &amp; Drift Threshold
     </footer>
   </div>
 
@@ -461,18 +461,18 @@
   <script>
     const TV_SYMBOL = "CAPITALCOM:US30";
     const STRONG_SUPPORT_THRESHOLD = 70;
+    const DRIFT_THRESHOLD_PTS = 120;
 
     let tvInterval = "3";
     let selectedOrbIndex = 1;
     let latestFeedData = null;
     let activeCalcKey = null;
-    let lastExternalTickMs = 0;
-    let eon2TickCount = 0;
+    let externalSyncCount = 0;
 
     const SESSION_SPECS = {
-      tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, slBufferPts: 30 },
-      london: { entryOff: 45, slPts: 140, tpPts: 260, half: 280, slBufferPts: 30 },
-      us:     { entryOff: 55, slPts: 180, tpPts: 360, half: 360, slBufferPts: 30 }
+      tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 110, slBufferPts: 30 },
+      london: { entryOff: 45, slPts: 140, tpPts: 260, half: 140, slBufferPts: 30 },
+      us:     { entryOff: 55, slPts: 180, tpPts: 360, half: 180, slBufferPts: 30 }
     };
 
     const SESSION_META = {
@@ -520,15 +520,15 @@
       return { isBuy, dir: isBuy ? "BUY" : "SELL", counterTrend: isBuy && !htfBull, supStrength };
     }
 
-    function eon2AlignTick(px, sourceLabel = "EON_2", { notify = false, external = false } = {}) {
+    function eon2AlignTick(px, sourceLabel = "LOCKED", { notify = false, forceAnchor = false } = {}) {
       const num = Number(px);
       if (!Number.isFinite(num) || num <= 10000) return;
 
-      const prev = livePriceState.price ?? num;
-      livePriceState.prevPrice = prev;
-      livePriceState.price = +num.toFixed(1);
-      eon2TickCount += 1;
-      if (external) lastExternalTickMs = Date.now();
+      const roundedPx = +num.toFixed(1);
+      const unchanged = livePriceState.price === roundedPx && !forceAnchor;
+      livePriceState.prevPrice = livePriceState.price ?? roundedPx;
+      livePriceState.price = roundedPx;
+      externalSyncCount += 1;
 
       document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, {
         minimumFractionDigits: 1,
@@ -536,16 +536,18 @@
       });
       document.getElementById("updatedAt").textContent = sourceLabel;
       document.getElementById("feedDot").className = "dot";
-      document.getElementById("feedText").textContent = external ? "TV ALIGNED" : "EON 2 ALIGNED";
+      document.getElementById("feedText").textContent = "LOCKED";
 
       const input = document.getElementById("tvPriceInput");
       if (input && document.activeElement !== input) input.value = livePriceState.price.toFixed(1);
 
       const data = latestFeedData || FALLBACK;
-      anchorIfDrifted(data, livePriceState.price, 60, true);
-      renderQuad(data);
-      renderSessions(data);
-      if (notify) showToast(`EON 2 aligned (${sourceLabel}): ${livePriceState.price.toFixed(1)}`);
+      anchorIfDrifted(data, livePriceState.price, DRIFT_THRESHOLD_PTS, forceAnchor);
+      if (!unchanged || !document.getElementById("sessionsGrid").innerHTML) {
+        renderQuad(data);
+        renderSessions(data);
+      }
+      if (notify) showToast(`Locked to TV PX: ${livePriceState.price.toFixed(1)}`);
     }
 
     function applyTvPriceFromInput() {
@@ -554,14 +556,14 @@
         showToast("Enter a valid US30 price");
         return;
       }
-      eon2AlignTick(val, "MANUAL", { notify: true, external: true });
+      eon2AlignTick(val, "MANUAL", { notify: true, forceAnchor: true });
     }
 
     function handleBridgePayload(d, defaultSrc) {
       if (!d || typeof d !== "object") return;
       const px = d.price ?? d.livePrice ?? d.last ?? d.close;
       if (Number.isFinite(Number(px))) {
-        eon2AlignTick(Number(px), d.source || defaultSrc, { notify: false, external: true });
+        eon2AlignTick(Number(px), d.source || defaultSrc, { notify: false, forceAnchor: false });
       }
     }
 
@@ -583,22 +585,12 @@
             handleBridgePayload(JSON.parse(ev.data), "WS");
           } catch {
             const n = Number(ev.data);
-            if (Number.isFinite(n)) eon2AlignTick(n, "WS", { external: true });
+            if (Number.isFinite(n)) eon2AlignTick(n, "WS", { forceAnchor: false });
           }
         };
       } catch {
         // Ignore invalid stream URL
       }
-    }
-
-    function eon2TickPulse() {
-      if (Date.now() - lastExternalTickMs < 3500) return;
-      const base = Number.isFinite(livePriceState.price)
-        ? livePriceState.price
-        : Number(latestFeedData?.sessions?.us?.entry || 49305.4);
-      const wave = Math.sin(eon2TickCount * 0.65) * 6.5 + (Math.random() - 0.5) * 5.0;
-      const next = Math.max(40000, Math.min(60000, Number((base + wave).toFixed(1))));
-      eon2AlignTick(next, "EON_2", { notify: false, external: false });
     }
 
     function getPhtHour() {
@@ -664,59 +656,26 @@
     }
 
     const FALLBACK = {
-      updatedAt: "EON_2",
+      updatedAt: "LOCKED",
       livePrice: null,
-      priceSource: "TV_REF_EON2",
+      priceSource: "TV_REF_LOCKED",
       anchorRule: "WICK_ANCHORED_SL_30",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo:  { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 45, entryOffsetPts: 35, slPts: 110, tpPts: 190, slBufferPts: 30, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
-        london: { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 55, entryOffsetPts: 45, slPts: 140, tpPts: 260, slBufferPts: 30, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
-        us:     { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", supportStrength: 82, entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" }
+        tokyo:  { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 45, entryOffsetPts: 35, slPts: 110, tpPts: 220, slBufferPts: 30, wickHalfRangePts: 110, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
+        london: { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 55, entryOffsetPts: 45, slPts: 140, tpPts: 280, slBufferPts: 30, wickHalfRangePts: 140, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
+        us:     { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", supportStrength: 82, entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 180, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" }
       }
     };
 
     const LEADS = [
       { id: "LEAD 01", title: "Technical Analyst (Priority)", sub: "3m Structure & Sweep Lead", task: "Owns intraday 3m entries using TradingView as the primary price reference.", state: "PRIORITY • INTRADAY" },
-      { id: "LEAD 02", title: "Node 2 / EON 2 Price Aligner", sub: "1D / 4H / 3m Per-Tick Sync", task: "Aligns every session entry, SL, and TP to the active tick price every cycle.", state: "ACTIVE • ALIGNING" },
+      { id: "LEAD 02", title: "Node 2 / EON 2 Price Aligner", sub: "Drift-Gated Level Lock", task: "Locks entry, SL, TP, and R:R per session unless price drifts >120 pts.", state: "ACTIVE • LOCKED" },
       { id: "LEAD 03", title: "Execution Timing", sub: "MT5 Trigger Specialist", task: "Confirms spread, session timing, and immediate entry readiness.", state: "ACTIVE • ARMED" },
       { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Level Ops", task: "Syncs JSON feed, TV reference prices, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Enforces ±30 wick-anchored SL buffers and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
-
-    function getFreshZone(s, px, isBull) {
-      if (!isBull) {
-        const validHigh = Math.max(px + 28, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
-        const resLow  = Math.max(px + 12, validHigh - 18);
-        const resHigh = Math.max(resLow + 28, validHigh + 24);
-        return { low: +resLow.toFixed(1), high: +resHigh.toFixed(1) };
-      }
-      const validLow = Math.min(px - 28, Number(s?.h4Low) || Infinity, Number(s?.d1Low) || Infinity);
-      const supHigh = Math.min(px - 12, validLow + 18);
-      const supLow  = Math.min(supHigh - 28, validLow - 24);
-      return { low: +supLow.toFixed(1), high: +supHigh.toFixed(1) };
-    }
-
-    function computeWickAnchoredSl(isBull, s, entry, bufferPts) {
-      const topWick = Math.max(
-        Number(s?.wickHigh) || -Infinity,
-        Number(s?.d1High)   || -Infinity,
-        Number(s?.h4High)   || -Infinity,
-        Number(s?.zoneHigh) || -Infinity,
-        entry
-      );
-      const lowWick = Math.min(
-        Number.isFinite(Number(s?.wickLow))  ? Number(s.wickLow)  : Infinity,
-        Number.isFinite(Number(s?.d1Low))    ? Number(s.d1Low)    : Infinity,
-        Number.isFinite(Number(s?.h4Low))    ? Number(s.h4Low)    : Infinity,
-        Number.isFinite(Number(s?.zoneLow))  ? Number(s.zoneLow)  : Infinity,
-        entry
-      );
-      return {
-        sl: !isBull ? +(topWick + bufferPts).toFixed(1) : +(lowWick - bufferPts).toFixed(1)
-      };
-    }
 
     function captureFreezeSnapshot(key, s, force = false) {
       if (!force && livePriceState.frozenSnapshots[key]) return;
@@ -731,7 +690,7 @@
       };
     }
 
-    function anchorIfDrifted(data, livePx, maxDriftPts = 60, force = false) {
+    function anchorIfDrifted(data, livePx, maxDriftPts = DRIFT_THRESHOLD_PTS, force = false) {
       const px = Number(livePx);
       if (!Number.isFinite(px) || px <= 10000 || !data?.sessions) return;
 
@@ -749,8 +708,8 @@
           }
         }
 
+        const slPts     = Number(s.slPts ?? def.slPts);
         const tpPts     = Number(s.tpPts ?? def.tpPts);
-        const half      = Number(s.wickHalfRangePts ?? def.half);
         const bufferPts = Number(s.slBufferPts ?? def.slBufferPts ?? 30);
         const { isBuy: isBull } = resolveSessionDirection(s);
 
@@ -758,23 +717,19 @@
         const drifted = Math.abs(px - Number(s.entry)) > maxDriftPts;
         if (!force && !missingLevels && !drifted) return;
 
-        const zone  = getFreshZone(s, px, isBull);
-        const entry = +(isBull ? zone.high : zone.low + (zone.high - zone.low) * 0.35).toFixed(1);
-        const hi    = +(px + half).toFixed(1);
-        const lo    = +(px - half).toFixed(1);
-        const { sl } = computeWickAnchoredSl(
-          isBull,
-          { ...s, zoneLow: zone.low, zoneHigh: zone.high, wickHigh: hi, wickLow: lo },
-          entry,
-          bufferPts
-        );
-        const tp   = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
-        const span = hi - lo;
+        const entry = +(isBull ? px - 25 : px + 25).toFixed(1);
+        const zoneLow  = +(isBull ? entry - 28 : entry + 6).toFixed(1);
+        const zoneHigh = +(isBull ? entry - 6  : entry + 28).toFixed(1);
+        const hi = +(isBull ? entry + tpPts : entry + slPts - bufferPts).toFixed(1);
+        const lo = +(isBull ? entry - slPts + bufferPts : entry - tpPts).toFixed(1);
+        const sl = +(isBull ? lo - bufferPts : hi + bufferPts).toFixed(1);
+        const tp = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
+        const span = Math.max(1, hi - lo);
 
         Object.assign(s, {
           entry, sl, tp,
           slBufferPts: bufferPts,
-          zoneLow: zone.low, zoneHigh: zone.high,
+          zoneLow, zoneHigh,
           wickHigh: hi, wickLow: lo,
           d1High: hi, d1Low: lo,
           h4High: +(lo + span * 0.78).toFixed(1),
@@ -786,8 +741,8 @@
     }
 
     function getSessionWicks(s) {
-      const hi = Number(s.wickHigh) || ((livePriceState.price || 49305.4) + 360);
-      const lo = Number(s.wickLow)  || ((livePriceState.price || 49305.4) - 360);
+      const hi = Number(s.wickHigh) || ((livePriceState.price || 49305.4) + 180);
+      const lo = Number(s.wickLow)  || ((livePriceState.price || 49305.4) - 180);
       const span = Math.max(1, hi - lo);
       const d1High = Number(s.d1High ?? hi);
       const d1Low  = Number(s.d1Low  ?? lo);
@@ -842,7 +797,7 @@
       }
       return {
         score: Math.round(total / sessions.length),
-        summary: `EON 2 aligned ${stackedCount}/${sessions.length} sessions on tick #${eon2TickCount}`,
+        summary: `EON 2 locked ${stackedCount}/${sessions.length} sessions (sync #${externalSyncCount})`,
         issues
       };
     }
@@ -889,20 +844,6 @@
       document.querySelectorAll(".s-card").forEach((el) => el.classList.toggle("selected-calc", el.dataset.session === key));
       calcRisk();
       showToast(`Calc synced to ${label}: ${rounded} pts`);
-    }
-
-    function scoreSession(s) {
-      const { isBuy, supStrength } = resolveSessionDirection(s);
-      const target = isBuy ? "BULL" : "BEAR";
-      let pts = 0;
-      if (String(s.trigger3m).toUpperCase().includes(target) || (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD)) pts += 40;
-      if (String(s.sweep).toUpperCase().includes(target)) pts += 25;
-      if (String(s.htf).toUpperCase().includes(target)) pts += 15;
-      else if (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD) pts += 15;
-      else if (String(s.htf).toUpperCase().includes("NEUT")) pts += 10;
-      const rr = Math.abs(s.tp - s.entry) / Math.max(1, Math.abs(s.entry - s.sl));
-      if (rr >= 1.8) pts += 20;
-      return Math.min(100, pts);
     }
 
     function computeQuadFromFeed(data) {
@@ -991,7 +932,7 @@
       const r = 46, circ = 2 * Math.PI * r;
       const orbs = [
         { tag: "QUAD 01", name: "3m TA Trigger", score: qData.q1, issues: qData.q1Issues, note: `TV ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} • ${liveCount} Live`, color: "#38bdf8", glow: "rgba(56,189,248,0.28)", detail: `Synced to TradingView ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} entry reference.` },
-        { tag: "QUAD 02", name: "EON 2 Wick Aligner", score: qData.q2, issues: qData.q2Issues, note: `Node 2 • Tick #${eon2TickCount}`, color: "#10b981", glow: "rgba(16,185,129,0.28)", detail: qData.q2Summary },
+        { tag: "QUAD 02", name: "EON 2 Wick Aligner", score: qData.q2, issues: qData.q2Issues, note: `Locked • Drift >${DRIFT_THRESHOLD_PTS}`, color: "#10b981", glow: "rgba(16,185,129,0.28)", detail: qData.q2Summary },
         { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: qData.q3, issues: qData.q3Issues, note: "Approval Status", color: "#a78bfa", glow: "rgba(167,139,250,0.28)", detail: `Approved by ${data.approvedBy || "Lead 05 - Risk"} with ±30 wick-anchored SL buffers.` },
         { tag: "QUAD 04", name: "Overall Confluence", score: qData.q4, issues: qData.q4Issues, note: "Mean Session Score", color: "#34d399", glow: "rgba(52,211,153,0.28)", detail: "Composite intraday readiness including strong-support counter-trend BUY setups." }
       ];
@@ -1061,9 +1002,9 @@
         const snap = isFrozen ? livePriceState.frozenSnapshots[key] : null;
         const entryVal = Number(snap?.entry ?? s.entry ?? activePx);
         const slVal    = Number(snap?.sl ?? s.sl ?? (entryVal + 110));
-        const tpVal    = Number(snap?.tp ?? s.tp ?? (entryVal - 190));
-        const zoneLow  = Number(snap?.zoneLow ?? s.zoneLow ?? (entryVal - 12));
-        const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 24));
+        const tpVal    = Number(snap?.tp ?? s.tp ?? (entryVal - 220));
+        const zoneLow  = Number(snap?.zoneLow ?? s.zoneLow ?? (entryVal + 6));
+        const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 28));
         const bufVal   = Number(snap?.slBufferPts ?? s.slBufferPts ?? 30);
 
         const { isBuy, dir, counterTrend, supStrength } = resolveSessionDirection({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
@@ -1079,7 +1020,7 @@
 
         const modeNote = counterTrend
           ? `STRONG SUP (${supStrength}%) • BUY OVERRIDE`
-          : (isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "TV REF • EON 2"));
+          : (isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "TV REF • LOCKED"));
 
         return `
           <article class="s-card pop-3d ${cls} ${isLive ? "active-session" : ""} ${isFrozen ? "frozen-session" : ""} ${selected}" data-session="${key}">
@@ -1145,13 +1086,13 @@
 
         const feedPx = Number(data.livePrice ?? data.spot);
         if (Number.isFinite(feedPx) && feedPx > 10000) {
-          eon2AlignTick(feedPx, data.updatedAt || "JSON_FEED", { notify: false, external: true });
-        } else {
-          eon2TickPulse();
+          eon2AlignTick(feedPx, data.updatedAt || "JSON_FEED", { notify: false, forceAnchor: false });
         }
       } catch {
-        if (!latestFeedData) latestFeedData = FALLBACK;
-        eon2TickPulse();
+        if (!latestFeedData) {
+          latestFeedData = FALLBACK;
+          eon2AlignTick(49305.4, "LOCKED", { notify: false, forceAnchor: true });
+        }
       }
     }
 
@@ -1161,10 +1102,9 @@
     calcRisk();
     renderLeads();
     connectOptionalStream();
-    eon2AlignTick(49305.4, "EON_2_INIT", { notify: false, external: false });
+    eon2AlignTick(49305.4, "LOCKED", { notify: false, forceAnchor: true });
     loadFeed();
-    setInterval(loadFeed, 2000);
-    setInterval(eon2TickPulse, 1500);
+    setInterval(loadFeed, 5000);
   </script>
 </body>
 </html>
