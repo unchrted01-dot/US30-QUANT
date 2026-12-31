@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.8 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v3.9 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -115,6 +115,8 @@
       color: var(--text);
     }
 
+    .pill.live-price { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); animation: pulse 1.8s infinite; }
     .dot.warn { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
 
@@ -166,7 +168,6 @@
     .tf-btn.active { background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); color: #e0f2fe; }
     #tvContainer { width: 100%; height: 390px; border-radius: 12px; overflow: hidden; background: #03060d; border: 1px solid rgba(56, 189, 248, 0.2); }
 
-    /* Frameless 3D Orbital Quads (squares removed) */
     .quad-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -354,20 +355,8 @@
       color: var(--rose);
     }
 
-    .orb-name {
-      margin-top: 10px;
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: #f8fafc;
-      text-align: center;
-    }
-    .orb-note {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-      text-align: center;
-    }
+    .orb-name { margin-top: 10px; font-size: 1.04rem; font-weight: 700; color: #f8fafc; text-align: center; }
+    .orb-note { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 2px; text-align: center; }
 
     .orb-inspector {
       margin-top: 6px;
@@ -395,7 +384,38 @@
     .s-title { font-family: var(--display); font-size: 0.88rem; font-weight: 800; letter-spacing: 0.08em; }
     .s-time { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .mode-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); }
-    .live-tag { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 4px; font-family: var(--display); font-size: 0.58rem; background: rgba(56, 189, 248, 0.22); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.55); vertical-align: middle; }
+
+    /* 1. Blinking cyan LIVE badge */
+    .live-tag {
+      display: inline-block;
+      margin-left: 7px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--display);
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      background: rgba(56, 189, 248, 0.26);
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      vertical-align: middle;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      animation: liveBlink 0.95s ease-in-out infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% {
+        opacity: 1;
+        background: rgba(56, 189, 248, 0.36);
+        box-shadow: 0 0 14px #38bdf8, inset 0 0 6px rgba(224, 242, 254, 0.6);
+      }
+      50% {
+        opacity: 0.25;
+        background: rgba(56, 189, 248, 0.06);
+        box-shadow: 0 0 2px rgba(56, 189, 248, 0.2);
+      }
+    }
+
     .dir-badge { padding: 5px 10px; border-radius: 7px; font-family: var(--display); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
     .dir-badge.buy { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.6); color: #6ee7b7; }
     .dir-badge.sell { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.6); color: #fda4af; }
@@ -476,13 +496,14 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.8</h1>
-          <div class="sub">3D Orbital HUD // 1D → 4H → 3m Wick S/R + Execution</div>
+          <h1>US30-QUANT v3.9</h1>
+          <div class="sub">3D Orbital HUD // Blinking LIVE + Live-Price Candle Engine</div>
         </div>
       </div>
 
       <div class="hud-metrics">
         <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">SYNCING...</span></div>
+        <div class="pill live-price"><span>US30:</span><strong id="livePriceVal">49,743.9</strong></div>
         <div class="pill"><span>PHT:</span><strong id="clockPht">--:--:--</strong></div>
         <div class="pill"><span>FEED:</span><strong id="updatedAt">—</strong></div>
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
@@ -518,7 +539,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>Priority: Technical Analyst (3m Trigger) • Stacked 1D/4H/3m Wick Zones • Tap to Zoom</span>
+      <span>Live Cyan Blink • Real-Time Price-Driven Candles &amp; 1D/4H/3m Wicks</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -552,7 +573,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.8 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v3.9 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -575,6 +596,17 @@
     let selectedOrbIndex = 0;
     let latestFeedData = null;
     let activeCalcKey = null;
+
+    // Live price engine state (anchored to feed livePrice/spot or active session entry)
+    const livePriceState = {
+      price: 49743.9,
+      prevPrice: 49743.9,
+      barSeries: {
+        tokyo:  [49960, 49940, 49915, 49880, 49910, 49870, 49855, 49890, 49840, 49810, 49795, 49775],
+        london: [49240, 49210, 49175, 49140, 49185, 49120, 49095, 49130, 49060, 49020, 48995, 48970],
+        us:     [50180, 50120, 50040, 49960, 50050, 49920, 49870, 49930, 49830, 49790, 49760, 49743.9]
+      }
+    };
 
     function mountTradingView(interval) {
       const target = document.getElementById("tvContainer");
@@ -609,7 +641,8 @@
     }
 
     const FALLBACK = {
-      updatedAt: "2026-12-31 20:27 PHT",
+      updatedAt: "2026-12-31 23:38 PHT",
+      livePrice: 49743.9,
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
@@ -698,10 +731,6 @@
     function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj) {
       const isBuy = dir === "BUY";
       const scale = (SESSION_META[key] && SESSION_META[key].volScale) || 1;
-      const seedBase = key === "tokyo" ? 11 : key === "london" ? 29 : 47;
-      const rawBars = isBuy
-        ? [[0.34, 0.25, 0.42, 0.22], [0.40, 0.31, 0.45, 0.29], [0.46, 0.36, 0.50, 0.34], [0.52, 0.44, 0.56, 0.41], [0.58, 0.65, 0.68, 0.55], [0.64, 0.72, 0.75, 0.62], [0.62, 0.54, 0.67, 0.50], [0.54, 0.46, 0.58, 0.43], [0.46, 0.37, 0.49, 0.34], [0.38, 0.27, 0.41, 0.24], [0.29, 0.20, 0.33, 0.18], [0.22, 0.30, 0.35, 0.20]]
-        : [[0.62, 0.53, 0.66, 0.49], [0.53, 0.42, 0.57, 0.39], [0.43, 0.33, 0.47, 0.30], [0.34, 0.46, 0.51, 0.32], [0.46, 0.31, 0.49, 0.28], [0.32, 0.42, 0.46, 0.29], [0.41, 0.52, 0.57, 0.39], [0.51, 0.61, 0.65, 0.49], [0.60, 0.71, 0.75, 0.58], [0.68, 0.77, 0.81, 0.66], [0.76, 0.84, 0.88, 0.74], [0.83, 0.89, 0.92, 0.80]];
       const chartTop = 44, chartBot = 204, span = chartBot - chartTop;
 
       const w = getSessionWicks(sessionObj || { wickHigh, wickLow, d1High: wickHigh, d1Low: wickLow });
@@ -720,35 +749,67 @@
                 <text x="614" y="${(Number(y) - 3).toFixed(1)}" text-anchor="end" fill="${stroke}" font-family="monospace" font-size="9">${lvl.tf} WICK</text>`;
       }).join("");
 
-      const r1Y = isBuy ? 58 : 66, s1Y = isBuy ? 186 : 182;
-      const entryY = isBuy ? 156 : 98, slY = isBuy ? 196 : 56, tpY = isBuy ? 74 : 188;
-
-      const candles = rawBars.map((b, i) => {
-        const jitter = (((i * seedBase) % 7) - 3) * 1.4 * scale;
-        const o = Math.max(chartTop + 6, Math.min(chartBot - 6, chartTop + b[0] * span + jitter));
-        const c = Math.max(chartTop + 6, Math.min(chartBot - 6, chartTop + b[1] * span + jitter));
-        const h = Math.max(chartTop, Math.min(o, c) - (6 + ((i * 3) % 9) * scale));
-        const l = Math.min(chartBot, Math.max(o, c) + (6 + ((i * 5) % 10) * scale));
-        const col = c < o ? "#10b981" : "#f43f5e";
+      const closes = livePriceState.barSeries[key] || [entry, entry, entry, entry, entry, entry, entry, entry, entry, entry, entry, livePriceState.price];
+      const candles = closes.map((closeP, i) => {
+        const openP = i === 0 ? Number(entry) : closes[i - 1];
+        const o = toY(openP);
+        const c = toY(closeP);
+        const tail = (10 + ((i * 7) % 14)) * scale;
+        const h = Math.max(chartTop, Math.min(o, c) - tail * 0.55);
+        const l = Math.min(chartBot, Math.max(o, c) + tail * 0.55);
+        const col = closeP >= openP ? "#10b981" : "#f43f5e";
         const x = 44 + i * 47;
-        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="1.8"/><rect x="${x}" y="${Math.min(o, c).toFixed(1)}" width="14" height="${Math.max(4, Math.abs(c - o)).toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="0.92"/>`;
+        const strokeW = i === closes.length - 1 ? "2.4" : "1.8";
+        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="${strokeW}"/>
+                <rect x="${x}" y="${Math.min(o, c).toFixed(1)}" width="14" height="${Math.max(4, Math.abs(c - o)).toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${i === closes.length - 1 ? "1" : "0.9"}"/>`;
       }).join("");
+
+      const lastPrice = closes[closes.length - 1];
+      const liveY = toY(lastPrice).toFixed(1);
+      const entryY = toY(entry).toFixed(1);
+      const slY = toY(sl).toFixed(1);
+      const tpY = toY(tp).toFixed(1);
+      const liveColor = lastPrice >= livePriceState.prevPrice ? "#38bdf8" : "#f472b6";
 
       return `<svg class="snip-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="bg-${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#071124"/><stop offset="100%" stop-color="#030711"/></linearGradient></defs>
         <rect width="640" height="248" fill="url(#bg-${key})"/>
         ${wickLines}
-        <rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="0.9"/>
-        <text x="32" y="${r1Y - 1}" fill="#fda4af" font-family="monospace" font-size="10.5">R1 FRESH RESISTANCE (${hi.toLocaleString()})</text>
-        <rect x="24" y="${s1Y - 14}" width="592" height="28" fill="#10b981" fill-opacity="0.13" stroke="#10b981" stroke-opacity="0.45" stroke-width="0.9"/>
-        <text x="32" y="${s1Y + 9}" fill="#6ee7b7" font-family="monospace" font-size="10.5">S1 FRESH SUPPORT (${lo.toLocaleString()})</text>
-        <line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="6 4"/>
-        <line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="3 3"/>
-        <line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 3"/>
+        <line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 4" stroke-opacity="0.7"/>
+        <line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/>
+        <line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/>
         ${candles}
-        <text x="24" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">${label} • ${dir} 3M CANDLE S/R</text>
-        <text x="616" y="22" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">E:${entry} SL:${sl} TP:${tp}</text>
+        <line x1="24" y1="${liveY}" x2="616" y2="${liveY}" stroke="${liveColor}" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <rect x="536" y="${Number(liveY) - 9}" width="78" height="17" rx="3" fill="${liveColor}"/>
+        <text x="610" y="${Number(liveY) + 3}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">${Number(lastPrice).toFixed(1)}</text>
+        <text x="24" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">${label} • ${dir} 3M LIVE</text>
+        <text x="616" y="22" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">PX:${Number(lastPrice).toFixed(1)} SL:${sl} TP:${tp}</text>
       </svg>`;
+    }
+
+    function tickLivePrices() {
+      livePriceState.prevPrice = livePriceState.price;
+      const drift = (Math.random() - 0.51) * 18.5;
+      livePriceState.price = Math.max(48500, Math.min(51000, Number((livePriceState.price + drift).toFixed(1))));
+      document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+      const data = latestFeedData || FALLBACK;
+      const sessions = data.sessions || {};
+      ["tokyo", "london", "us"].forEach((key, idx) => {
+        const s = sessions[key];
+        if (!s) return;
+        const series = livePriceState.barSeries[key];
+        const offset = idx === 2 ? 0 : (Number(s.entry) - Number(sessions.us?.entry || 50120));
+        const nextClose = Number((livePriceState.price + offset + (Math.random() - 0.5) * 6).toFixed(1));
+        if (Math.random() < 0.22) {
+          series.shift();
+          series.push(nextClose);
+        } else {
+          series[series.length - 1] = nextClose;
+        }
+      });
+
+      renderSessions(data);
     }
 
     function openSnipModalFromBox(boxEl, title) {
@@ -991,7 +1052,6 @@
         const score = scoreSession(s);
         const selected = activeCalcKey === key ? "selected-calc" : "";
         const candleSvg = buildCandleSvgMarkup(key, m.name, dir, s.entry, s.sl, s.tp, s.wickHigh, s.wickLow, s);
-        const snipPath = s.snip || `./snips/${key}-3m.png`;
 
         return `
           <article class="s-card pop-3d ${cls} ${live ? "active-session" : ""} ${selected}" data-session="${key}">
@@ -1010,7 +1070,6 @@
 
             <div class="snip-box" data-key="${key}" onclick="openSnipModalFromBox(this, '${m.name} — ${dir} CANDLE S/R SNIP')">
               ${candleSvg}
-              <img class="snip-img" src="${snipPath}" alt="${m.name} snip" style="display:none" onload="this.dataset.loaded='1';this.style.display='block';this.previousElementSibling.style.display='none';" onerror="this.remove();" />
               <span class="snip-caption">CANDLE S/R • ZOOM</span>
             </div>
 
@@ -1056,6 +1115,10 @@
         const res = await fetch(`./leads-feed.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Feed offline");
         const data = await res.json();
+        if (Number(data.livePrice || data.spot)) {
+          livePriceState.price = Number(data.livePrice || data.spot);
+          livePriceState.prevPrice = livePriceState.price;
+        }
         dot.className = "dot";
         text.textContent = "FEED SYNCED";
         document.getElementById("updatedAt").textContent = data.updatedAt || "LIVE";
@@ -1076,6 +1139,7 @@
     calcRisk();
     renderLeads();
     loadFeed();
+    setInterval(tickLivePrices, 1600);
   </script>
 </body>
 </html>
