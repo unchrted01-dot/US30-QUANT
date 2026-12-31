@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.1 // AI Quad Command Center</title>
+  <title>US30-QUANT v3.2 // Intraday AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -40,12 +40,8 @@
       letter-spacing: 0.02em;
     }
 
-    .wrap {
-      max-width: 1360px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 1360px; margin: 0 auto; }
 
-    /* Header HUD */
     .hud-header {
       display: flex;
       flex-wrap: wrap;
@@ -61,11 +57,7 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .hex-logo {
       width: 46px;
@@ -97,12 +89,7 @@
       letter-spacing: 0.06em;
     }
 
-    .hud-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .hud-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .pill {
       display: inline-flex;
@@ -125,11 +112,7 @@
       box-shadow: 0 0 10px var(--emerald);
       animation: pulse 1.8s infinite;
     }
-
-    .dot.warn {
-      background: var(--amber);
-      box-shadow: 0 0 10px var(--amber);
-    }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -150,7 +133,6 @@
     }
     .btn-sync:active { transform: scale(0.97); }
 
-    /* Section Header */
     .sec-title {
       display: flex;
       flex-wrap: wrap;
@@ -168,70 +150,26 @@
       color: var(--cyan);
       text-transform: uppercase;
     }
-    .sec-title span {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
+    .sec-title span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
 
-    /* AI Quad Bar */
     .quad-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
-
     .quad-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
+    .quad-card .q-tag { font-family: var(--display); font-size: 0.66rem; color: var(--cyan); letter-spacing: 0.14em; }
+    .quad-card .q-name { font-size: 1.02rem; font-weight: 700; margin: 3px 0 6px; }
+    .quad-bar { height: 6px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
+    .quad-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.35s ease; }
+    .quad-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
 
-    .quad-card .q-tag {
-      font-family: var(--display);
-      font-size: 0.66rem;
-      color: var(--cyan);
-      letter-spacing: 0.14em;
-    }
-
-    .quad-card .q-name {
-      font-family: var(--sans);
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin: 3px 0 6px;
-    }
-
-    .quad-bar {
-      height: 6px;
-      background: rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 6px;
-    }
-
-    .quad-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--emerald));
-      transition: width 0.35s ease;
-    }
-
-    .quad-meta {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    /* Sessions Grid */
-    .sessions-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 16px;
-    }
-
+    .sessions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .s-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -241,46 +179,25 @@
       overflow: hidden;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
-
-    .s-card.active-session {
-      border-color: var(--cyan);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
-    }
-
-    .s-card.selected-calc {
-      outline: 1px solid rgba(16, 185, 129, 0.65);
-    }
-
-    .s-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--cyan);
-    }
+    .s-card.active-session { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
+    .s-card.selected-calc { outline: 1px solid rgba(16, 185, 129, 0.65); }
+    .s-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--cyan); }
     .s-card.buy::before { background: var(--emerald); }
     .s-card.sell::before { background: var(--rose); }
 
-    .s-head {
+    .s-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .s-title { font-family: var(--display); font-size: 0.88rem; font-weight: 800; letter-spacing: 0.08em; }
+    .s-time { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .mode-strip {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .s-title {
-      font-family: var(--display);
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-    }
-
-    .s-time {
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
       font-family: var(--mono);
-      font-size: 0.73rem;
-      color: var(--muted);
-      margin-top: 2px;
+      font-size: 0.68rem;
+      color: var(--cyan);
     }
 
     .live-tag {
@@ -304,75 +221,46 @@
       font-weight: 800;
       letter-spacing: 0.12em;
     }
-    .dir-badge.buy {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      color: var(--emerald);
-    }
-    .dir-badge.sell {
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      color: var(--rose);
-    }
+    .dir-badge.buy { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.5); color: var(--emerald); }
+    .dir-badge.sell { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: var(--rose); }
 
-    .confluence-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
+    .snip-box {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(2, 6, 23, 0.9);
+      margin-bottom: 12px;
+      cursor: zoom-in;
     }
-
-    .mini {
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 8px;
-      padding: 6px 4px;
-      text-align: center;
-    }
-    .mini .k {
+    .snip-box img { display: block; width: 100%; height: 132px; object-fit: cover; }
+    .snip-caption {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text);
       font-family: var(--display);
       font-size: 0.56rem;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 7px;
+      border-radius: 5px;
     }
-    .mini .v {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      margin-top: 2px;
-    }
+
+    .confluence-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mini { background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 8px; padding: 6px 4px; text-align: center; }
+    .mini .k { font-family: var(--display); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .mini .v { font-family: var(--mono); font-size: 0.74rem; margin-top: 2px; }
     .bull { color: var(--emerald); }
     .bear { color: var(--rose); }
     .neut { color: var(--amber); }
 
-    .levels {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .lvl {
-      background: var(--panel-2);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: 10px;
-      padding: 9px 11px;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
+    .levels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .lvl { background: var(--panel-2); border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 10px; padding: 9px 11px; cursor: pointer; }
     .lvl:hover, .lvl:active { border-color: var(--cyan); }
-    .lvl .k {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-    .lvl .v {
-      font-family: var(--mono);
-      font-size: 1.08rem;
-      margin-top: 2px;
-    }
+    .lvl .k { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .lvl .v { font-family: var(--mono); font-size: 1.08rem; margin-top: 2px; }
 
     .s-foot {
       display: flex;
@@ -399,7 +287,6 @@
     }
     .btn-sync-sl:hover { background: rgba(16, 185, 129, 0.24); }
 
-    /* Risk Calculator */
     .calc-panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -410,75 +297,45 @@
       gap: 12px;
       align-items: end;
     }
-
-    .field label {
-      display: block;
-      font-family: var(--display);
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
-
-    .field input {
-      width: 100%;
-      background: rgba(2, 6, 23, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: #f8fafc;
-      font-family: var(--mono);
-      font-size: 1rem;
-      padding: 8px 10px;
-      outline: none;
-    }
+    .field label { display: block; font-family: var(--display); font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+    .field input { width: 100%; background: rgba(2, 6, 23, 0.88); border: 1px solid var(--border); border-radius: 8px; color: #f8fafc; font-family: var(--mono); font-size: 1rem; padding: 8px 10px; outline: none; }
     .field input:focus { border-color: var(--cyan); }
 
-    .calc-out {
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-family: var(--mono);
-    }
-    .calc-out .lbl {
-      font-family: var(--display);
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      color: var(--emerald);
-      text-transform: uppercase;
-    }
+    .calc-out { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 10px; padding: 9px 12px; font-family: var(--mono); }
+    .calc-out .lbl { font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.1em; color: var(--emerald); text-transform: uppercase; }
     .calc-out .big { font-size: 1.18rem; color: #f8fafc; margin-top: 2px; }
 
-    /* 5-Lead Grid */
-    .leads-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 12px;
-    }
-
-    .lead-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .leads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+    .lead-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 7px; }
     .lead-card .lid { font-family: var(--display); font-size: 0.64rem; letter-spacing: 0.14em; color: var(--cyan); }
     .lead-card .ltitle { font-size: 1.02rem; font-weight: 700; }
     .lead-card .lsub { font-size: 0.84rem; color: #94a3b8; }
     .lead-card .ltask { font-size: 0.82rem; color: var(--muted); }
-    .lead-card .lstate {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--emerald);
-      padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-    }
+    .lead-card .lstate { font-family: var(--mono); font-size: 0.72rem; color: var(--emerald); padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
 
-    /* Toast */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      max-width: 920px;
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: var(--display); font-size: 0.8rem; color: var(--cyan); }
+    .modal-inner img { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; background: #02040a; }
+    .btn-close { background: transparent; border: 1px solid var(--border-hi); color: var(--text); font-family: var(--mono); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -494,19 +351,11 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 99;
+      z-index: 130;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    footer {
-      margin-top: 26px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-      padding: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-    }
+    footer { margin-top: 26px; text-align: center; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); padding: 12px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
   </style>
 </head>
 <body>
@@ -515,37 +364,28 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.1</h1>
-          <div class="sub">AI Quad Confluence // 5-Lead Governance → MT5 Ready</div>
+          <h1>US30-QUANT v3.2</h1>
+          <div class="sub">Intraday TA Priority // 1D/4H SHORT → 3m Execution + Snip HUD</div>
         </div>
       </div>
 
       <div class="hud-metrics">
-        <div class="pill">
-          <span class="dot" id="feedDot"></span>
-          <span id="feedText">SYNCING...</span>
-        </div>
-        <div class="pill">
-          <span>PHT:</span>
-          <strong id="clockPht">--:--:--</strong>
-        </div>
-        <div class="pill">
-          <span>FEED:</span>
-          <strong id="updatedAt">—</strong>
-        </div>
+        <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">SYNCING...</span></div>
+        <div class="pill"><span>PHT:</span><strong id="clockPht">--:--:--</strong></div>
+        <div class="pill"><span>FEED:</span><strong id="updatedAt">—</strong></div>
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
       </div>
     </header>
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
-      <span>Feed-Driven 4-Pillar Alignment Score</span>
+      <span>Feed-Driven Intraday Alignment</span>
     </div>
     <section class="quad-grid" id="quadGrid"></section>
 
     <div class="sec-title">
-      <h2>// 3-Session Buy &amp; Sell Setups</h2>
-      <span>Tap Entry / SL / TP to Copy • Sync SL to Calc</span>
+      <h2>// 3-Session Intraday Setups &amp; Snips</h2>
+      <span>Priority: Technical Analyst (3m Trigger) • Tap Snip to Zoom</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -564,35 +404,85 @@
       </div>
       <div class="field">
         <label>Stop Loss (Points)</label>
-        <input type="number" id="slPts" value="150" min="10" step="5" oninput="calcRisk()" />
+        <input type="number" id="slPts" value="100" min="10" step="5" oninput="calcRisk()" />
       </div>
       <div class="calc-out">
         <div class="lbl">Recommended Lot / Risk $</div>
-        <div class="big" id="calcResult">0.67 lots ($100)</div>
+        <div class="big" id="calcResult">1.00 lots ($100)</div>
       </div>
     </section>
 
     <div class="sec-title">
       <h2>// 5-Lead Command &amp; Subordinate Matrix</h2>
-      <span>Autonomous Oversight</span>
+      <span>Technical Analyst Intraday Chain</span>
     </div>
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.1 • Source: <code>./leads-feed.json</code> • Always verify exact broker spread &amp; CFD offset on MT5 before entry.
+      US30-QUANT v3.2 • Intraday 3m Priority • Source: <code>./leads-feed.json</code>
     </footer>
+  </div>
+
+  <div class="modal" id="snipModal" onclick="closeSnipModal(event)">
+    <div class="modal-inner">
+      <div class="modal-top">
+        <span id="snipModalTitle">SESSION SNIP</span>
+        <button class="btn-close" onclick="closeSnipModal()">CLOSE</button>
+      </div>
+      <img id="snipModalImg" alt="Session chart snip" />
+    </div>
   </div>
 
   <div class="toast" id="toast">Copied!</div>
 
   <script>
     const FALLBACK = {
-      updatedAt: "2026-12-31 15:00 PHT",
+      updatedAt: "2026-12-31 19:29 PHT",
       approvedBy: "Lead 05 - Risk",
+      priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo: { htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 49514, wickLow: 47713, entry: 47950, sl: 47660, tp: 48530, status: "APPROVED" },
-        london: { htf: "NEUTRAL", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 49514, wickLow: 47713, entry: 49210, sl: 49565, tp: 48500, status: "APPROVED" },
-        us: { htf: "BULLISH", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 49514, wickLow: 47713, entry: 48120, sl: 47685, tp: 48990, status: "APPROVED" }
+        tokyo: {
+          mode: "INTRADAY_3M",
+          timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)",
+          htf: "BEARISH",
+          sweep: "BEARISH",
+          trigger3m: "BEARISH",
+          wickHigh: 50600,
+          wickLow: 49600,
+          entry: 49940,
+          sl: 50040,
+          tp: 49760,
+          status: "APPROVED",
+          snip: "./snips/tokyo-3m.png"
+        },
+        london: {
+          mode: "INTRADAY_3M",
+          timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)",
+          htf: "BEARISH",
+          sweep: "BEARISH",
+          trigger3m: "BEARISH",
+          wickHigh: 50585,
+          wickLow: 49600,
+          entry: 49210,
+          sl: 49350,
+          tp: 48930,
+          status: "APPROVED",
+          snip: "./snips/london-3m.png"
+        },
+        us: {
+          mode: "INTRADAY_3M",
+          timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion",
+          htf: "BEARISH",
+          sweep: "BEARISH",
+          trigger3m: "BEARISH",
+          wickHigh: 50600,
+          wickLow: 49600,
+          entry: 50120,
+          sl: 50540,
+          tp: 49360,
+          status: "APPROVED",
+          snip: "./snips/us-3m.png"
+        }
       }
     };
 
@@ -603,14 +493,38 @@
     };
 
     const LEADS = [
-      { id: "LEAD 01", title: "Macro & HTF Bias", sub: "Daily / 4H Wick Analyst", task: "Maps Daily & 4H candle wick S/R zones to lock institutional directional bias.", state: "ACTIVE • BIAS LOCKED" },
-      { id: "LEAD 02", title: "Liquidity & Sweep", sub: "Session High/Low Tracker", task: "Tracks Asian, London, and NY sweeps for stop-hunt confirmations.", state: "ACTIVE • SCANNING" },
-      { id: "LEAD 03", title: "Execution & 3m Trigger", sub: "Entry Timing Specialist", task: "Confirms 3-minute structure shift before releasing entries to MT5.", state: "ACTIVE • ARMED" },
-      { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Backtest Ops", task: "Auto-syncs JSON telemetry, computes R:R, and scores the AI Quad.", state: "ACTIVE • SYNCED" },
-      { id: "LEAD 05", title: "Risk & Governance", sub: "RR & Approval Auditor", task: "Enforces strict SL/TP risk gates and signs off every APPROVED setup.", state: "ACTIVE • SIGNED OFF" }
+      { id: "LEAD 01", title: "Technical Analyst (Priority)", sub: "3m Structure & Sweep Lead", task: "Owns intraday 3m entries, sweep invalidation, and chart snip verification.", state: "PRIORITY • INTRADAY" },
+      { id: "LEAD 02", title: "Wick S/R Mapping", sub: "D1 / H4 Anchor Analyst", task: "Supplies intraday wick boundaries without overriding 3m execution.", state: "ACTIVE • MAPPED" },
+      { id: "LEAD 03", title: "Execution Timing", sub: "MT5 Trigger Specialist", task: "Confirms spread, session timing, and immediate entry readiness.", state: "ACTIVE • ARMED" },
+      { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Snip Ops", task: "Syncs JSON feed, snip paths, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
+      { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Locks point risk limits and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
 
     let activeCalcKey = null;
+
+    function buildFallbackSnip(label, dir, entry, sl, tp) {
+      const color = dir === "BUY" ? "#10b981" : "#f43f5e";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240">
+        <rect width="640" height="240" fill="#050b17"/>
+        <path d="M0 60 H640 M0 120 H640 M0 180 H640" stroke="#1e293b" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="${color}" stroke-width="3" points="20,55 110,80 190,45 280,125 370,102 460,168 560,148 620,192"/>
+        <text x="20" y="30" fill="#38bdf8" font-family="monospace" font-size="14">${label} • ${dir} SNIP PLACEHOLDER</text>
+        <text x="20" y="222" fill="#94a3b8" font-family="monospace" font-size="12">E:${entry}  SL:${sl}  TP:${tp} (upload snip image to enable chart)</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function openSnipModal(title, src) {
+      document.getElementById("snipModalTitle").textContent = title;
+      document.getElementById("snipModalImg").src = src;
+      document.getElementById("snipModal").classList.add("open");
+    }
+
+    function closeSnipModal(e) {
+      if (!e || e.target.id === "snipModal" || e.target.classList.contains("btn-close")) {
+        document.getElementById("snipModal").classList.remove("open");
+      }
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -620,11 +534,7 @@
     }
 
     function copyVal(label, val) {
-      navigator.clipboard?.writeText(String(val)).then(() => {
-        showToast(`${label} copied: ${val}`);
-      }).catch(() => {
-        showToast(`${label}: ${val}`);
-      });
+      navigator.clipboard?.writeText(String(val)).then(() => showToast(`${label} copied: ${val}`)).catch(() => showToast(`${label}: ${val}`));
     }
 
     function biasCls(v = "") {
@@ -653,8 +563,7 @@
       const pct = Math.max(0, Number(document.getElementById("riskPct").value) || 0);
       const sl = Math.max(1, Number(document.getElementById("slPts").value) || 1);
       const riskUsd = bal * (pct / 100);
-      const lots = riskUsd / sl;
-      document.getElementById("calcResult").textContent = `${lots.toFixed(2)} lots ($${riskUsd.toFixed(0)})`;
+      document.getElementById("calcResult").textContent = `${(riskUsd / sl).toFixed(2)} lots ($${riskUsd.toFixed(0)})`;
     }
 
     function selectSessionForCalc(key, slPts, label) {
@@ -663,9 +572,7 @@
       activeCalcKey = key;
       input.value = Math.round(Number(slPts));
       document.getElementById("calcSessionLabel").textContent = `Synced to ${label} (${Math.round(Number(slPts))} pts)`;
-      document.querySelectorAll(".s-card").forEach((el) => {
-        el.classList.toggle("selected-calc", el.dataset.session === key);
-      });
+      document.querySelectorAll(".s-card").forEach((el) => el.classList.toggle("selected-calc", el.dataset.session === key));
       calcRisk();
       showToast(`Calc synced to ${label}: ${input.value} pts`);
     }
@@ -674,38 +581,22 @@
       const isBuy = Number(s.tp) > Number(s.entry);
       const target = isBuy ? "BULL" : "BEAR";
       let pts = 0;
-      if (String(s.htf).toUpperCase().includes(target)) pts += 25;
-      else if (String(s.htf).toUpperCase().includes("NEUT")) pts += 12;
+      if (String(s.trigger3m).toUpperCase().includes(target)) pts += 40;
       if (String(s.sweep).toUpperCase().includes(target)) pts += 25;
-      if (String(s.trigger3m).toUpperCase().includes(target)) pts += 25;
+      if (String(s.htf).toUpperCase().includes(target)) pts += 15;
+      else if (String(s.htf).toUpperCase().includes("NEUT")) pts += 10;
       const rr = Math.abs(s.tp - s.entry) / Math.max(1, Math.abs(s.entry - s.sl));
-      if (rr >= 2) pts += 25;
-      else if (rr >= 1.5) pts += 18;
-      return pts;
+      if (rr >= 1.8) pts += 20;
+      return Math.min(100, pts);
     }
 
     function computeQuadFromFeed(data) {
       const sessions = Object.values(data.sessions || {});
-      if (!sessions.length) {
-        return { q1: 0, q2: 0, q3: 0, q4: 0 };
-      }
+      if (!sessions.length) return { q1: 0, q2: 0, q3: 0, q4: 0 };
       const avg = (fn) => Math.round(sessions.reduce((sum, s) => sum + fn(s), 0) / sessions.length);
-      const q1 = avg((s) => {
-        const htf = String(s.htf || "").toUpperCase();
-        if (htf.includes("BULL") || htf.includes("BEAR")) return 95;
-        if (htf.includes("NEUT")) return 70;
-        return 50;
-      });
-      const q2 = avg((s) => {
-        const validWick = Number(s.wickHigh) > Number(s.wickLow);
-        const sweepAligned = String(s.sweep || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR");
-        return validWick ? (sweepAligned ? 96 : 82) : 55;
-      });
-      const q3 = avg((s) => {
-        const trigAligned = String(s.trigger3m || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR");
-        const approved = String(s.status || "").toUpperCase() === "APPROVED";
-        return (approved ? 50 : 20) + (trigAligned ? 46 : 25);
-      });
+      const q1 = avg((s) => (String(s.trigger3m || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR") ? 96 : 65));
+      const q2 = avg((s) => (Number(s.wickHigh) > Number(s.wickLow) ? 92 : 60));
+      const q3 = avg((s) => (String(s.status || "").toUpperCase() === "APPROVED" ? 95 : 70));
       const q4 = avg((s) => scoreSession(s));
       return { q1, q2, q3, q4 };
     }
@@ -713,9 +604,9 @@
     function renderQuad(data) {
       const { q1, q2, q3, q4 } = computeQuadFromFeed(data);
       const quads = [
-        { tag: "QUAD 01", name: "HTF Wick Bias", score: q1, note: "Derived from Feed HTF" },
-        { tag: "QUAD 02", name: "Liquidity Sweep", score: q2, note: "Derived from Wick & Sweep" },
-        { tag: "QUAD 03", name: "3m Entry Trigger", score: q3, note: "Derived from Trigger & Gate" },
+        { tag: "QUAD 01", name: "3m TA Trigger (Priority)", score: q1, note: "Intraday Execution" },
+        { tag: "QUAD 02", name: "Wick S/R Anchor", score: q2, note: "D1 / H4 Reference" },
+        { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: q3, note: "Approval Status" },
         { tag: "QUAD 04", name: "Overall Confluence", score: q4, note: "Mean Session Score" }
       ];
       document.getElementById("quadGrid").innerHTML = quads.map(q => `
@@ -755,6 +646,8 @@
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
         const score = scoreSession(s);
         const selected = activeCalcKey === key ? "selected-calc" : "";
+        const fallbackImg = buildFallbackSnip(m.name, dir, s.entry, s.sl, s.tp);
+        const snipSrc = s.snip || fallbackImg;
 
         return `
           <article class="s-card ${cls} ${live ? "active-session" : ""} ${selected}" data-session="${key}">
@@ -766,10 +659,20 @@
               <div class="dir-badge ${cls}">${dir}</div>
             </div>
 
+            <div class="mode-strip">
+              <span>${s.mode || "INTRADAY_3M"}</span>
+              <span>${s.timeframe || "3m TA PRIORITY"}</span>
+            </div>
+
+            <div class="snip-box" onclick="openSnipModal('${m.name} — ${dir} SNIP', this.querySelector('img').src)">
+              <img src="${snipSrc}" alt="${m.name} intraday snip" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+              <span class="snip-caption">SNIP • ZOOM</span>
+            </div>
+
             <div class="confluence-row">
-              <div class="mini"><div class="k">HTF</div><div class="v ${biasCls(s.htf)}">${s.htf}</div></div>
+              <div class="mini"><div class="k">3m TA</div><div class="v ${biasCls(s.trigger3m)}">${s.trigger3m}</div></div>
               <div class="mini"><div class="k">Sweep</div><div class="v ${biasCls(s.sweep)}">${s.sweep}</div></div>
-              <div class="mini"><div class="k">3m</div><div class="v ${biasCls(s.trigger3m)}">${s.trigger3m}</div></div>
+              <div class="mini"><div class="k">HTF</div><div class="v ${biasCls(s.htf)}">${s.htf}</div></div>
               <div class="mini"><div class="k">Quad</div><div class="v" style="color:var(--cyan)">${score}%</div></div>
             </div>
 
@@ -779,7 +682,7 @@
                 <div class="v">${Number(s.entry).toLocaleString()}</div>
               </div>
               <div class="lvl">
-                <div class="k"><span>R:R</span><span>LOCKED</span></div>
+                <div class="k"><span>R:R</span><span>INTRADAY</span></div>
                 <div class="v" style="color:var(--cyan)">1 : ${rr}</div>
               </div>
               <div class="lvl" onclick="copyVal('${m.name} SL', ${s.sl})">
