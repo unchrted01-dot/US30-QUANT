@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.3 // Intraday AI Quad Command Center</title>
+  <title>US30-QUANT v3.4 // Live TradingView + Intraday AI Quad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -74,20 +74,8 @@
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
     }
 
-    .brand h1 {
-      font-family: var(--display);
-      font-size: 1.08rem;
-      letter-spacing: 0.14em;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    .brand .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-family: var(--mono);
-      letter-spacing: 0.06em;
-    }
+    .brand h1 { font-family: var(--display); font-size: 1.08rem; letter-spacing: 0.14em; font-weight: 800; color: #f8fafc; }
+    .brand .sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); letter-spacing: 0.06em; }
 
     .hud-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -104,14 +92,7 @@
       color: var(--text);
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulse 1.8s infinite;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.8s infinite; }
     .dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 
     @keyframes pulse {
@@ -143,26 +124,55 @@
       padding-bottom: 6px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
-    .sec-title h2 {
-      font-family: var(--display);
-      font-size: 0.78rem;
-      letter-spacing: 0.16em;
-      color: var(--cyan);
-      text-transform: uppercase;
-    }
+    .sec-title h2 { font-family: var(--display); font-size: 0.78rem; letter-spacing: 0.16em; color: var(--cyan); text-transform: uppercase; }
     .sec-title span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
 
-    .quad-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .quad-card {
+    /* TradingView Live Chart Panel */
+    .tv-panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px;
+      overflow: hidden;
     }
+    .tv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .tf-group { display: flex; gap: 6px; }
+    .tf-btn {
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--display);
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    #tvContainer {
+      width: 100%;
+      height: 400px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #03060d;
+    }
+
+    .quad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .quad-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .quad-card .q-tag { font-family: var(--display); font-size: 0.66rem; color: var(--cyan); letter-spacing: 0.14em; }
     .quad-card .q-name { font-size: 1.02rem; font-weight: 700; margin: 3px 0 6px; }
     .quad-bar { height: 6px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
@@ -189,16 +199,7 @@
     .s-title { font-family: var(--display); font-size: 0.88rem; font-weight: 800; letter-spacing: 0.08em; }
     .s-time { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
 
-    .mode-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--cyan);
-    }
+    .mode-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); }
 
     .live-tag {
       display: inline-block;
@@ -213,14 +214,7 @@
       vertical-align: middle;
     }
 
-    .dir-badge {
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-family: var(--display);
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-    }
+    .dir-badge { padding: 5px 10px; border-radius: 6px; font-family: var(--display); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
     .dir-badge.buy { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.5); color: var(--emerald); }
     .dir-badge.sell { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: var(--rose); }
 
@@ -364,8 +358,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.3</h1>
-          <div class="sub">Intraday TA Priority // 1D/4H SHORT → 3m Execution + Candle S/R HUD</div>
+          <h1>US30-QUANT v3.4</h1>
+          <div class="sub">TradingView Live Feed // 1D/4H SHORT → 3m Execution + Candle S/R HUD</div>
         </div>
       </div>
 
@@ -376,6 +370,22 @@
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
       </div>
     </header>
+
+    <div class="sec-title">
+      <h2>// Live TradingView Chart</h2>
+      <span>CAPITALCOM:US30 • Visual Reference (Levels from ./leads-feed.json)</span>
+    </div>
+    <section class="tv-panel">
+      <div class="tv-toolbar">
+        <span>SYMBOL: <strong style="color:var(--cyan)">CAPITALCOM:US30</strong></span>
+        <div class="tf-group">
+          <button class="tf-btn active" data-tf="3" onclick="setTvInterval('3', this)">3M</button>
+          <button class="tf-btn" data-tf="240" onclick="setTvInterval('240', this)">4H</button>
+          <button class="tf-btn" data-tf="1D" onclick="setTvInterval('1D', this)">1D</button>
+        </div>
+      </div>
+      <div id="tvContainer"></div>
+    </section>
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
@@ -419,7 +429,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.3 • Intraday 3m Priority • Source: <code>./leads-feed.json</code>
+      US30-QUANT v3.4 • TradingView Embed + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -435,7 +445,40 @@
 
   <div class="toast" id="toast">Copied!</div>
 
+  <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
+    const TV_SYMBOL = "CAPITALCOM:US30";
+    let tvInterval = "3";
+
+    function mountTradingView(interval) {
+      const target = document.getElementById("tvContainer");
+      if (!target) return;
+      target.innerHTML = "";
+      if (typeof TradingView === "undefined" || !TradingView.widget) {
+        target.innerHTML = '<div style="padding:24px;font-family:var(--mono);color:var(--amber)">TradingView script blocked or offline.</div>';
+        return;
+      }
+      new TradingView.widget({
+        autosize: true,
+        symbol: TV_SYMBOL,
+        interval: interval,
+        timezone: "Asia/Manila",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        enable_publishing: false,
+        hide_side_toolbar: false,
+        allow_symbol_change: false,
+        container_id: "tvContainer"
+      });
+    }
+
+    function setTvInterval(interval, btn) {
+      tvInterval = interval;
+      document.querySelectorAll(".tf-btn").forEach((el) => el.classList.toggle("active", el === btn));
+      mountTradingView(tvInterval);
+    }
+
     const FALLBACK = {
       updatedAt: "2026-12-31 19:36 PHT",
       approvedBy: "Lead 05 - Risk",
@@ -506,8 +549,6 @@
       const isBuy = dir === "BUY";
       const scale = (SESSION_META[key] && SESSION_META[key].volScale) || 1;
       const seedBase = key === "tokyo" ? 11 : key === "london" ? 29 : 47;
-
-      // Normalized candle sequence with sweep into fresh resistance/support and directional 3m break
       const rawBars = isBuy
         ? [
             [0.34, 0.25, 0.42, 0.22], [0.40, 0.31, 0.45, 0.29], [0.46, 0.36, 0.50, 0.34],
@@ -547,12 +588,7 @@
       }).join("");
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="248" viewBox="0 0 640 248">
-        <defs>
-          <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#060d1c"/>
-            <stop offset="100%" stop-color="#03060d"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#060d1c"/><stop offset="100%" stop-color="#03060d"/></linearGradient></defs>
         <rect width="640" height="248" fill="url(#bgGrad)"/>
         <path d="M24 44 H616 M24 96 H616 M24 148 H616 M24 204 H616" stroke="#1e293b" stroke-opacity="0.65" stroke-dasharray="3 4"/>
         <rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="0.8"/>
@@ -781,6 +817,7 @@
       }
     }
 
+    mountTradingView(tvInterval);
     updateClock();
     setInterval(updateClock, 1000);
     calcRisk();
