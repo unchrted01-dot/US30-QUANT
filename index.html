@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.3 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.4 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -357,8 +357,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.3</h1>
-          <div class="sub">3D Orbital HUD // Strict PHT Freeze + Focused ENTRY-TP-SL Engine</div>
+          <h1>US30-QUANT v4.4</h1>
+          <div class="sub">3D Orbital HUD // Fresh Resistance Anchoring + Strict PHT Freeze</div>
         </div>
       </div>
 
@@ -400,7 +400,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>Completed Sessions Freeze • Open Session Blinks Cyan</span>
+      <span>Completed Sessions Freeze • SELL Anchored to Fresh Resistance</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -434,7 +434,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.3 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.4 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -547,13 +547,13 @@
       updatedAt: "AUTO (LIVE-ANCHORED)",
       livePrice: null,
       priceSource: "LIVE_STREAM",
-      anchorRule: "DYNAMIC_LIVE_PRICE",
+      anchorRule: "FRESH_RESISTANCE_ZONE",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo:  { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (110 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 35, slPts: 110, tpPts: 190, wickHalfRangePts: 220, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
-        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection (140 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 45, slPts: 140, tpPts: 260, wickHalfRangePts: 280, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
-        us:     { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Intraday R1 to S1 (180 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 55, slPts: 180, tpPts: 360, wickHalfRangePts: 360, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
+        tokyo:  { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (110 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 35, slPts: 110, tpPts: 190, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
+        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection (140 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 45, slPts: 140, tpPts: 260, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
+        us:     { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Intraday R1 to S1 (180 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 55, slPts: 180, tpPts: 360, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
       }
     };
 
@@ -564,6 +564,21 @@
       { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Snip Ops", task: "Syncs JSON feed, snip paths, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Locks point risk limits and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
+
+    function getFreshResistanceZone(series, s, px, isBull) {
+      const bars = Array.isArray(series) && series.length ? series : [px];
+      const swingHigh = Math.max(...bars, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
+      const validHigh = Number.isFinite(swingHigh) ? swingHigh : px + 45;
+
+      if (!isBull) {
+        const resLow  = Math.max(px + 12, validHigh - 18);
+        const resHigh = Math.max(resLow + 28, validHigh + 24);
+        return { low: +resLow.toFixed(1), high: +resHigh.toFixed(1) };
+      }
+      const supHigh = Math.min(px - 12, Math.min(...bars) + 18);
+      const supLow  = Math.min(supHigh - 28, Math.min(...bars) - 24);
+      return { low: +supLow.toFixed(1), high: +supHigh.toFixed(1) };
+    }
 
     function captureFreezeSnapshot(key, s, force = false) {
       if (!force && livePriceState.frozenSnapshots[key]) return;
@@ -576,6 +591,8 @@
         entry: s.entry,
         sl: s.sl,
         tp: s.tp,
+        zoneLow: s.zoneLow,
+        zoneHigh: s.zoneHigh,
         wickHigh: s.wickHigh,
         wickLow: s.wickLow,
         d1High: s.d1High,
@@ -601,6 +618,7 @@
           if (snap && s.entry != null) {
             Object.assign(s, {
               entry: snap.entry, sl: snap.sl, tp: snap.tp,
+              zoneLow: snap.zoneLow, zoneHigh: snap.zoneHigh,
               wickHigh: snap.wickHigh, wickLow: snap.wickLow,
               d1High: snap.d1High, d1Low: snap.d1Low,
               h4High: snap.h4High, h4Low: snap.h4Low,
@@ -611,25 +629,32 @@
           }
         }
 
-        const entryOff = Number(s.entryOffsetPts ?? def.entryOff);
-        const slPts    = Number(s.slPts ?? def.slPts);
-        const tpPts    = Number(s.tpPts ?? def.tpPts);
-        const half     = Number(s.wickHalfRangePts ?? def.half);
-        const isBull   = String(s.trigger3m || s.htf || "").toUpperCase().includes("BULL");
+        const slPts  = Number(s.slPts ?? def.slPts);
+        const tpPts  = Number(s.tpPts ?? def.tpPts);
+        const half   = Number(s.wickHalfRangePts ?? def.half);
+        const isBull = String(s.trigger3m || s.htf || "").toUpperCase().includes("BULL");
 
-        const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.wickHigh == null || s.wickLow == null;
+        const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.zoneLow == null || s.zoneHigh == null;
         const drifted = Math.abs(px - Number(s.entry)) > maxDriftPts;
         if (!force && !missingLevels && !drifted) return;
 
-        const entry = +(isBull ? px - entryOff : px + entryOff).toFixed(1);
-        const sl    = +(isBull ? entry - slPts : entry + slPts).toFixed(1);
+        if (!livePriceState.barSeries[key]?.length) {
+          livePriceState.barSeries[key] = Array.from({ length: 12 }, (_, i) =>
+            +(px + (isBull ? (i - 11) * 8 : (11 - i) * 8) + (Math.random() - 0.5) * 18).toFixed(1)
+          );
+        }
+
+        const zone  = getFreshResistanceZone(livePriceState.barSeries[key], s, px, isBull);
+        const entry = +(isBull ? zone.high : zone.low + (zone.high - zone.low) * 0.35).toFixed(1);
+        const sl    = +(isBull ? Math.min(entry - slPts, zone.low - 15) : Math.max(entry + slPts, zone.high + 18)).toFixed(1);
         const tp    = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
-        const hi    = +(px + half).toFixed(1);
-        const lo    = +(px - half).toFixed(1);
+        const hi    = +Math.max(px + half, zone.high + 60).toFixed(1);
+        const lo    = +Math.min(px - half, tp - 60).toFixed(1);
         const span  = hi - lo;
 
         Object.assign(s, {
           entry, sl, tp,
+          zoneLow: zone.low, zoneHigh: zone.high,
           wickHigh: hi, wickLow: lo,
           d1High: hi, d1Low: lo,
           h4High: +(lo + span * 0.78).toFixed(1),
@@ -637,10 +662,6 @@
           m3High: +(lo + span * 0.62).toFixed(1),
           m3Low:  +(lo + span * 0.38).toFixed(1)
         });
-
-        livePriceState.barSeries[key] = Array.from({ length: 12 }, (_, i) =>
-          +(px + (isBull ? (i - 11) * 8 : (11 - i) * 8) + (Math.random() - 0.5) * 18).toFixed(1)
-        );
 
         if (state === "CLOSED") {
           captureFreezeSnapshot(key, s, false);
@@ -725,8 +746,11 @@
       const tpNum    = Number(tp)    || entryNum;
       const isBuy    = tpNum >= entryNum;
 
-      const coreMin = Math.min(entryNum, slNum, tpNum, ...closes);
-      const coreMax = Math.max(entryNum, slNum, tpNum, ...closes);
+      const zLow  = Number(sessionObj?.zoneLow  ?? entryNum - 12);
+      const zHigh = Number(sessionObj?.zoneHigh ?? entryNum + 24);
+
+      const coreMin = Math.min(entryNum, slNum, tpNum, zLow, ...closes);
+      const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, ...closes);
       const rawSpan = Math.max(60, coreMax - coreMin);
       const pad     = rawSpan * 0.14;
       const viewLo  = coreMin - pad;
@@ -745,6 +769,13 @@
 
       const tpTop = Math.min(entryY, tpY), tpH = Math.max(4, Math.abs(tpY - entryY));
       const slTop = Math.min(entryY, slY), slH = Math.max(4, Math.abs(slY - entryY));
+
+      const zTop = Math.min(toY(zHigh), toY(zLow));
+      const zH   = Math.max(6, Math.abs(toY(zLow) - toY(zHigh)));
+      const zoneRect = !isBuy
+        ? `<rect x="24" y="${zTop.toFixed(1)}" width="592" height="${zH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.22" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1"/>
+           <text x="28" y="${(zTop + 11).toFixed(1)}" fill="#fda4af" font-family="monospace" font-size="8.5" font-weight="bold">FRESH RES ${zLow.toFixed(0)}–${zHigh.toFixed(0)}</text>`
+        : "";
 
       const w = getSessionWicks(sessionObj || { wickHigh, wickLow });
       const wickOverlays = w.levels
@@ -789,6 +820,7 @@
 
         <rect x="24" y="${tpTop.toFixed(1)}" width="592" height="${tpH.toFixed(1)}" fill="#10b981" fill-opacity="0.14"/>
         <rect x="24" y="${slTop.toFixed(1)}" width="592" height="${slH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.15"/>
+        ${zoneRect}
 
         ${wickOverlays}
 
@@ -1082,6 +1114,8 @@
         const tpVal    = Number(snap?.tp ?? s.tp);
         const hiVal    = Number(snap?.wickHigh ?? s.wickHigh);
         const loVal    = Number(snap?.wickLow ?? s.wickLow);
+        const zoneLow  = Number(snap?.zoneLow ?? s.zoneLow ?? (entryVal - 12));
+        const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 24));
 
         const isBuy = tpVal > entryVal;
         const dir = isBuy ? "BUY" : "SELL";
@@ -1091,7 +1125,8 @@
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
         const score = scoreSession({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
         const selected = activeCalcKey === key ? "selected-calc" : "";
-        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, entryVal, slVal, tpVal, hiVal, loVal, s, state);
+        const sessionForSvg = { ...s, zoneLow, zoneHigh };
+        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, entryVal, slVal, tpVal, hiVal, loVal, sessionForSvg, state);
 
         const statusBadge = isLive
           ? '<span class="live-tag">LIVE</span>'
@@ -1144,7 +1179,7 @@
             </div>
 
             <div class="s-foot">
-              <span>WICK: ${loVal.toLocaleString()} – ${hiVal.toLocaleString()}</span>
+              <span>RES: ${zoneLow.toFixed(0)}–${zoneHigh.toFixed(0)}</span>
               <button class="btn-sync-sl" onclick="selectSessionForCalc('${key}', ${riskPts}, '${m.name}')">SYNC ${riskPts}PT SL</button>
             </div>
           </article>
