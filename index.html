@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.6 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v3.7 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -279,8 +279,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.6</h1>
-          <div class="sub">3D Orbital HUD // 1D/4H SHORT → 3m Execution + Candle S/R</div>
+          <h1>US30-QUANT v3.7</h1>
+          <div class="sub">3D Orbital HUD // 1D → 4H → 3m Wick S/R + Execution</div>
         </div>
       </div>
 
@@ -311,7 +311,7 @@
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
-      <span>Interactive 3D Orbital Spheres • Quad 01 Tracks TV TF &amp; Session State</span>
+      <span>Interactive 3D Orbital Spheres • Quad 02 Clusters 1D/4H/3m Wicks</span>
     </div>
     <section class="quad-grid" id="quadGrid"></section>
     <div class="orb-inspector pop-3d" id="orbInspector">
@@ -321,7 +321,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>Priority: Technical Analyst (3m Trigger) • Fresh S/R Zones • Tap to Zoom</span>
+      <span>Priority: Technical Analyst (3m Trigger) • Stacked 1D/4H/3m Wick Zones • Tap to Zoom</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -355,7 +355,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.6 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v3.7 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -412,13 +412,13 @@
     }
 
     const FALLBACK = {
-      updatedAt: "2026-12-31 19:36 PHT",
+      updatedAt: "2026-12-31 20:16 PHT",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, entry: 49940, sl: 50040, tp: 49760, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
-        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50585, wickLow: 49600, entry: 49210, sl: 49350, tp: 48930, status: "APPROVED", snip: "./snips/london-3m.png" },
-        us: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, entry: 50120, sl: 50540, tp: 49360, status: "APPROVED", snip: "./snips/us-3m.png" }
+        tokyo: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, d1High: 50600, d1Low: 49600, h4High: 50380, h4Low: 49820, m3High: 50140, m3Low: 49860, entry: 49940, sl: 50040, tp: 49760, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
+        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50585, wickLow: 49600, d1High: 50585, d1Low: 49600, h4High: 49420, h4Low: 48880, m3High: 49310, m3Low: 48960, entry: 49210, sl: 49350, tp: 48930, status: "APPROVED", snip: "./snips/london-3m.png" },
+        us: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, d1High: 50600, d1Low: 49600, h4High: 50460, h4Low: 49450, m3High: 50380, m3Low: 49520, entry: 50120, sl: 50540, tp: 49360, status: "APPROVED", snip: "./snips/us-3m.png" }
       }
     };
 
@@ -430,13 +430,71 @@
 
     const LEADS = [
       { id: "LEAD 01", title: "Technical Analyst (Priority)", sub: "3m Structure & Sweep Lead", task: "Owns intraday 3m entries, sweep invalidation, and chart snip verification.", state: "PRIORITY • INTRADAY" },
-      { id: "LEAD 02", title: "Wick S/R Mapping", sub: "D1 / H4 Anchor Analyst", task: "Supplies intraday wick boundaries without overriding 3m execution.", state: "ACTIVE • MAPPED" },
+      { id: "LEAD 02", title: "Wick S/R Mapping", sub: "1D / 4H / 3m Wick Clusterer", task: "Maps multi-TF wick levels and flags stacked S/R zones for Quad 02.", state: "ACTIVE • MAPPED" },
       { id: "LEAD 03", title: "Execution Timing", sub: "MT5 Trigger Specialist", task: "Confirms spread, session timing, and immediate entry readiness.", state: "ACTIVE • ARMED" },
       { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Snip Ops", task: "Syncs JSON feed, snip paths, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Locks point risk limits and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
 
-    function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow) {
+    function getSessionWicks(s) {
+      const hi = Number(s.wickHigh) || 50600;
+      const lo = Number(s.wickLow) || 49600;
+      const span = Math.max(1, hi - lo);
+      const d1High = Number(s.d1High ?? hi);
+      const d1Low  = Number(s.d1Low  ?? lo);
+      const h4High = Number(s.h4High ?? (lo + span * 0.78));
+      const h4Low  = Number(s.h4Low  ?? (lo + span * 0.22));
+      const m3High = Number(s.m3High ?? (lo + span * 0.62));
+      const m3Low  = Number(s.m3Low  ?? (lo + span * 0.38));
+
+      const levels = [
+        { tf: "1D", side: "RES", price: d1High, weight: 3 },
+        { tf: "1D", side: "SUP", price: d1Low,  weight: 3 },
+        { tf: "4H", side: "RES", price: h4High, weight: 2 },
+        { tf: "4H", side: "SUP", price: h4Low,  weight: 2 },
+        { tf: "3M", side: "RES", price: m3High, weight: 1 },
+        { tf: "3M", side: "SUP", price: m3Low,  weight: 1 }
+      ];
+
+      const tol = 75;
+      const clusters = [];
+      for (const lvl of levels) {
+        const match = clusters.find(c => Math.abs(c.price - lvl.price) <= tol);
+        if (match) {
+          match.tfs.push(lvl.tf);
+          match.weight += lvl.weight;
+          match.price = Math.round((match.price + lvl.price) / 2);
+        } else {
+          clusters.push({ price: lvl.price, tfs: [lvl.tf], weight: lvl.weight, side: lvl.side });
+        }
+      }
+      return { d1High, d1Low, h4High, h4Low, m3High, m3Low, levels, clusters };
+    }
+
+    function scoreQuad02Wicks(data) {
+      const sessions = Object.values(data.sessions || {});
+      if (!sessions.length) return { score: 0, summary: "No session wick data" };
+
+      let total = 0;
+      let stackedCount = 0;
+      for (const s of sessions) {
+        const w = getSessionWicks(s);
+        const isBuy = Number(s.tp) > Number(s.entry);
+        const rangeOk = Number(s.wickHigh) > Number(s.wickLow) ? 40 : 0;
+        const hasStacked = w.clusters.some(c => c.tfs.length >= 2);
+        if (hasStacked) stackedCount++;
+        const stackPts = hasStacked ? 35 : 15;
+        const slClear = isBuy ? Number(s.sl) <= w.m3Low + 80 : Number(s.sl) >= w.m3High - 80;
+        const bufPts = slClear ? 25 : 10;
+        total += rangeOk + stackPts + bufPts;
+      }
+      return {
+        score: Math.round(total / sessions.length),
+        summary: `${stackedCount}/${sessions.length} sessions show stacked 1D/4H/3m wick clusters (±75 pts)`
+      };
+    }
+
+    function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj) {
       const isBuy = dir === "BUY";
       const scale = (SESSION_META[key] && SESSION_META[key].volScale) || 1;
       const seedBase = key === "tokyo" ? 11 : key === "london" ? 29 : 47;
@@ -444,8 +502,26 @@
         ? [[0.34, 0.25, 0.42, 0.22], [0.40, 0.31, 0.45, 0.29], [0.46, 0.36, 0.50, 0.34], [0.52, 0.44, 0.56, 0.41], [0.58, 0.65, 0.68, 0.55], [0.64, 0.72, 0.75, 0.62], [0.62, 0.54, 0.67, 0.50], [0.54, 0.46, 0.58, 0.43], [0.46, 0.37, 0.49, 0.34], [0.38, 0.27, 0.41, 0.24], [0.29, 0.20, 0.33, 0.18], [0.22, 0.30, 0.35, 0.20]]
         : [[0.62, 0.53, 0.66, 0.49], [0.53, 0.42, 0.57, 0.39], [0.43, 0.33, 0.47, 0.30], [0.34, 0.46, 0.51, 0.32], [0.46, 0.31, 0.49, 0.28], [0.32, 0.42, 0.46, 0.29], [0.41, 0.52, 0.57, 0.39], [0.51, 0.61, 0.65, 0.49], [0.60, 0.71, 0.75, 0.58], [0.68, 0.77, 0.81, 0.66], [0.76, 0.84, 0.88, 0.74], [0.83, 0.89, 0.92, 0.80]];
       const chartTop = 44, chartBot = 204, span = chartBot - chartTop;
+
+      const w = getSessionWicks(sessionObj || { wickHigh, wickLow, d1High: wickHigh, d1Low: wickLow });
+      const lo = Number(wickLow) || 49600;
+      const hi = Number(wickHigh) || 50600;
+      const toY = (p) => {
+        const ratio = Math.max(0, Math.min(1, (Number(p) - lo) / Math.max(1, hi - lo)));
+        return chartBot - ratio * span;
+      };
+
+      const wickLines = w.levels.map(lvl => {
+        const y = toY(lvl.price).toFixed(1);
+        const stroke = lvl.tf === "1D" ? "#38bdf8" : lvl.tf === "4H" ? "#f59e0b" : "#64748b";
+        const opacity = lvl.tf === "1D" ? "0.48" : lvl.tf === "4H" ? "0.38" : "0.32";
+        return `<line x1="24" y1="${y}" x2="616" y2="${y}" stroke="${stroke}" stroke-opacity="${opacity}" stroke-dasharray="4 4" stroke-width="1"/>
+                <text x="614" y="${(Number(y) - 3).toFixed(1)}" text-anchor="end" fill="${stroke}" font-family="monospace" font-size="9">${lvl.tf} WICK</text>`;
+      }).join("");
+
       const r1Y = isBuy ? 58 : 66, s1Y = isBuy ? 186 : 182;
       const entryY = isBuy ? 156 : 98, slY = isBuy ? 196 : 56, tpY = isBuy ? 74 : 188;
+
       const candles = rawBars.map((b, i) => {
         const jitter = (((i * seedBase) % 7) - 3) * 1.4 * scale;
         const o = Math.max(chartTop + 6, Math.min(chartBot - 6, chartTop + b[0] * span + jitter));
@@ -460,11 +536,11 @@
       return `<svg class="snip-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="bg-${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#071124"/><stop offset="100%" stop-color="#030711"/></linearGradient></defs>
         <rect width="640" height="248" fill="url(#bg-${key})"/>
-        <path d="M24 44 H616 M24 96 H616 M24 148 H616 M24 204 H616" stroke="#1e293b" stroke-opacity="0.65" stroke-dasharray="3 4"/>
-        <rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.16" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="0.9"/>
-        <text x="32" y="${r1Y - 1}" fill="#fda4af" font-family="monospace" font-size="10.5">R1 FRESH RESISTANCE (${Number(wickHigh).toLocaleString()})</text>
-        <rect x="24" y="${s1Y - 14}" width="592" height="28" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-opacity="0.5" stroke-width="0.9"/>
-        <text x="32" y="${s1Y + 9}" fill="#6ee7b7" font-family="monospace" font-size="10.5">S1 FRESH SUPPORT (${Number(wickLow).toLocaleString()})</text>
+        ${wickLines}
+        <rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="0.9"/>
+        <text x="32" y="${r1Y - 1}" fill="#fda4af" font-family="monospace" font-size="10.5">R1 FRESH RESISTANCE (${hi.toLocaleString()})</text>
+        <rect x="24" y="${s1Y - 14}" width="592" height="28" fill="#10b981" fill-opacity="0.13" stroke="#10b981" stroke-opacity="0.45" stroke-width="0.9"/>
+        <text x="32" y="${s1Y + 9}" fill="#6ee7b7" font-family="monospace" font-size="10.5">S1 FRESH SUPPORT (${lo.toLocaleString()})</text>
         <line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="6 4"/>
         <line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="3 3"/>
         <line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 3"/>
@@ -559,14 +635,14 @@
 
     function computeQuadFromFeed(data) {
       const sessions = Object.values(data.sessions || {});
-      if (!sessions.length) return { q1: 0, q2: 0, q3: 0, q4: 0 };
+      if (!sessions.length) return { q1: 0, q2: 0, q2Summary: "No data", q3: 0, q4: 0 };
       const avg = (fn) => Math.round(sessions.reduce((sum, s) => sum + fn(s), 0) / sessions.length);
       const tfBonus = tvInterval === "3" ? 4 : tvInterval === "240" ? 0 : -4;
       const q1 = Math.max(0, Math.min(100, avg((s) => (String(s.trigger3m || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR") ? 92 : 65)) + tfBonus));
-      const q2 = avg((s) => (Number(s.wickHigh) > Number(s.wickLow) ? 92 : 60));
+      const q2Data = scoreQuad02Wicks(data);
       const q3 = avg((s) => (String(s.status || "").toUpperCase() === "APPROVED" ? 95 : 70));
       const q4 = avg((s) => scoreSession(s));
-      return { q1, q2, q3, q4 };
+      return { q1, q2: q2Data.score, q2Summary: q2Data.summary, q3, q4 };
     }
 
     function selectOrb(index, orbs) {
@@ -595,12 +671,12 @@
 
     function renderQuad(data) {
       latestFeedData = data;
-      const { q1, q2, q3, q4 } = computeQuadFromFeed(data);
+      const { q1, q2, q2Summary, q3, q4 } = computeQuadFromFeed(data);
       const liveCount = ["tokyo", "london", "us"].filter(isSessionLive).length;
       const r = 46, circ = 2 * Math.PI * r;
       const orbs = [
         { tag: "QUAD 01", name: "3m TA Trigger", score: q1, note: `TV ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} • ${liveCount} Live`, color: "#38bdf8", detail: `Synced to TradingView ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} context across Tokyo, London, and US sessions.` },
-        { tag: "QUAD 02", name: "Wick S/R Anchor", score: q2, note: "D1 / H4 Reference", color: "#10b981", detail: "Fresh resistance and support bands validated from multi-timeframe wicks." },
+        { tag: "QUAD 02", name: "Wick S/R Anchor", score: q2, note: "1D → 4H → 3m Wicks", color: "#10b981", detail: q2Summary },
         { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: q3, note: "Approval Status", color: "#a78bfa", detail: `Approved by ${data.approvedBy || "Lead 05 - Risk"} with proportional SL/TP gates.` },
         { tag: "QUAD 04", name: "Overall Confluence", score: q4, note: "Mean Session Score", color: "#34d399", detail: "Composite intraday short-bias readiness across all three sessions." }
       ];
@@ -659,7 +735,7 @@
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
         const score = scoreSession(s);
         const selected = activeCalcKey === key ? "selected-calc" : "";
-        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, s.entry, s.sl, s.tp, s.wickHigh, s.wickLow);
+        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, s.entry, s.sl, s.tp, s.wickHigh, s.wickLow, s);
         const snipPath = s.snip || `./snips/${key}-3m.png`;
 
         return `
