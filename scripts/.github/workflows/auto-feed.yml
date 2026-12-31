@@ -1,0 +1,42 @@
+name: Auto-Update US30-QUANT Feed
+
+on:
+  schedule:
+    # UTC+8 (PHT) -> UTC conversions:
+    - cron: '55 22 * * 0-4'   # 06:55 PHT (Tokyo / Asian open)
+    - cron: '55 7 * * 1-5'    # 15:55 PHT (London open)
+    - cron: '25 13 * * 1-5'   # 21:25 PHT (New York / US open)
+  workflow_dispatch:          # Lets you trigger a manual update anytime
+
+permissions:
+  contents: write
+
+jobs:
+  update-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install --upgrade yfinance
+
+      - name: Generate fresh leads-feed.json
+        run: python scripts/update_feed.py
+
+      - name: Commit and push updated feed
+        run: |
+          git config user.name "US30-QUANT Bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add leads-feed.json
+          if git diff --staged --quiet; then
+            echo "No changes in leads-feed.json"
+          else
+            git commit -m "Auto-update leads-feed.json [skip ci]"
+            git push
+          fi
