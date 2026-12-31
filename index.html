@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.6 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.7 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -356,8 +356,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.6</h1>
-          <div class="sub">3D Orbital HUD // Fixed OHLC Bars + Rounded SL + PHT Freeze</div>
+          <h1>US30-QUANT v4.7</h1>
+          <div class="sub">3D Orbital HUD // Unified Active Price + Collision-Free PX Badge</div>
         </div>
       </div>
 
@@ -433,7 +433,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.6 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.7 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -783,7 +783,9 @@
       const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
         ? livePriceState.frozenSnapshots[key].series
         : (livePriceState.barSeries[key] || makeSeedSeries(Number(entry) || livePriceState.price, false, scale));
-      const lastPrice = Number(closes[closes.length - 1] ?? entry);
+      const lastPrice = isFrozen
+        ? Number(closes[closes.length - 1] ?? entry)
+        : Number(livePriceState.price);
 
       const entryNum = Number(entry) || lastPrice;
       const slNum    = Number(sl)    || entryNum;
@@ -793,8 +795,8 @@
       const zLow  = Number(sessionObj?.zoneLow  ?? entryNum - 12);
       const zHigh = Number(sessionObj?.zoneHigh ?? entryNum + 24);
 
-      const coreMin = Math.min(entryNum, slNum, tpNum, zLow, ...closes);
-      const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, ...closes);
+      const coreMin = Math.min(entryNum, slNum, tpNum, zLow, lastPrice, ...closes);
+      const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, lastPrice, ...closes);
       const rawSpan = Math.max(80, coreMax - coreMin);
       const pad     = rawSpan * 0.14;
       const viewLo  = coreMin - pad;
@@ -842,6 +844,9 @@
 
       const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= livePriceState.prevPrice ? "#38bdf8" : "#f472b6");
       const tagText = isFrozen ? "3M FROZEN" : "3M LIVE";
+      const pxBadgeY = Math.abs(liveY - entryY) < 16
+        ? (liveY <= entryY ? liveY - 22 : liveY + 10)
+        : (liveY - 9);
 
       return `<svg class="snip-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -868,8 +873,8 @@
         ${candles}
 
         <line x1="24" y1="${liveY.toFixed(1)}" x2="616" y2="${liveY.toFixed(1)}" stroke="${liveColor}" stroke-width="1.6" stroke-dasharray="2 2"/>
-        <rect x="528" y="${(liveY - 9).toFixed(1)}" width="86" height="17" rx="3" fill="${liveColor}"/>
-        <text x="610" y="${(liveY + 3).toFixed(1)}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">PX ${lastPrice.toFixed(1)}</text>
+        <rect x="528" y="${pxBadgeY.toFixed(1)}" width="86" height="17" rx="3" fill="${liveColor}"/>
+        <text x="610" y="${(pxBadgeY + 12).toFixed(1)}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">PX ${lastPrice.toFixed(1)}</text>
 
         <text x="24" y="21" fill="${isFrozen ? "#94a3b8" : "#38bdf8"}" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${tagText})</text>
         <text x="616" y="21" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10">E:${entryNum.toFixed(0)} SL:${slNum.toFixed(0)} TP:${tpNum.toFixed(0)}</text>
@@ -879,6 +884,7 @@
     function tickLivePrices() {
       const data = latestFeedData || FALLBACK;
       const sessions = data.sessions || {};
+      const isExternalFeed = String(data.priceSource || "").toUpperCase() === "EXTERNAL_FEED";
 
       ["tokyo", "london", "us"].forEach((key) => {
         const s = sessions[key];
@@ -888,7 +894,7 @@
       });
 
       const anyLive = ["tokyo", "london", "us"].some((k) => getSessionState(k) === "LIVE");
-      if (anyLive) {
+      if (anyLive && !isExternalFeed) {
         livePriceState.prevPrice = livePriceState.price;
         const drift = (Math.random() - 0.5) * 18;
         livePriceState.price = Math.max(40000, Math.min(60000, Number((livePriceState.price + drift).toFixed(1))));
@@ -901,8 +907,7 @@
         const s = sessions[key];
         if (!s || getSessionState(key) !== "LIVE") return;
         const series = livePriceState.barSeries[key];
-        const anchor = Number(s.entry) || livePriceState.price;
-        const nextClose = Number((anchor - 28 + (Math.random() - 0.5) * 26).toFixed(1));
+        const nextClose = Number(livePriceState.price.toFixed(1));
         if (Math.random() < 0.24) {
           series.shift();
           series.push(nextClose);
