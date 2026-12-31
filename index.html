@@ -3,36 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.0 // AI Quad Command Center</title>
+  <title>US30-QUANT v3.1 // AI Quad Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #02040a;
-      --panel: rgba(10, 16, 30, 0.82);
-      --panel-2: rgba(15, 24, 44, 0.92);
-      --border: rgba(56, 189, 248, 0.16);
-      --border-hi: rgba(56, 189, 248, 0.45);
+      --panel: rgba(10, 16, 30, 0.84);
+      --panel-2: rgba(15, 24, 44, 0.94);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-hi: rgba(56, 189, 248, 0.5);
       --cyan: #38bdf8;
       --emerald: #10b981;
       --rose: #f43f5e;
       --amber: #f59e0b;
       --text: #f1f5f9;
       --muted: #64748b;
-      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --display: "Orbitron", "Rajdhani", sans-serif;
+      --sans: "Rajdhani", system-ui, -apple-system, sans-serif;
+      --mono: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background:
-        radial-gradient(circle at 12% -5%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 12% -5%, rgba(56, 189, 248, 0.14), transparent 38%),
         radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09), transparent 34%),
         linear-gradient(180deg, #02040a 0%, #050a14 100%);
       color: var(--text);
       font-family: var(--sans);
       min-height: 100vh;
       padding: 14px;
-      line-height: 1.45;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
     }
 
     .wrap {
@@ -63,31 +68,33 @@
     }
 
     .hex-logo {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.22));
+      background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(16,185,129,0.22));
       border: 1px solid var(--border-hi);
       display: grid;
       place-items: center;
-      font-family: var(--mono);
+      font-family: var(--display);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--cyan);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
     }
 
     .brand h1 {
-      font-size: 1.15rem;
-      letter-spacing: 0.1em;
+      font-family: var(--display);
+      font-size: 1.08rem;
+      letter-spacing: 0.14em;
       font-weight: 800;
       color: #f8fafc;
     }
 
     .brand .sub {
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-family: var(--mono);
+      letter-spacing: 0.06em;
     }
 
     .hud-metrics {
@@ -104,8 +111,8 @@
       padding: 6px 11px;
       border-radius: 999px;
       font-family: var(--mono);
-      font-size: 0.72rem;
-      background: rgba(2, 6, 23, 0.85);
+      font-size: 0.75rem;
+      background: rgba(2, 6, 23, 0.88);
       border: 1px solid var(--border);
       color: var(--text);
     }
@@ -130,13 +137,14 @@
     }
 
     .btn-sync {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
       color: var(--cyan);
-      font-family: var(--mono);
-      font-size: 0.72rem;
+      font-family: var(--display);
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 6px 12px;
+      letter-spacing: 0.1em;
+      padding: 7px 13px;
       border-radius: 8px;
       cursor: pointer;
     }
@@ -145,22 +153,24 @@
     /* Section Header */
     .sec-title {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
+      gap: 8px;
       margin: 22px 0 12px;
       padding-bottom: 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
     .sec-title h2 {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      letter-spacing: 0.14em;
+      font-family: var(--display);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
       color: var(--cyan);
       text-transform: uppercase;
     }
     .sec-title span {
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
@@ -176,25 +186,25 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      position: relative;
     }
 
     .quad-card .q-tag {
-      font-family: var(--mono);
-      font-size: 0.68rem;
+      font-family: var(--display);
+      font-size: 0.66rem;
       color: var(--cyan);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
     }
 
     .quad-card .q-name {
-      font-size: 0.92rem;
+      font-family: var(--sans);
+      font-size: 1.02rem;
       font-weight: 700;
-      margin: 2px 0 6px;
+      margin: 3px 0 6px;
     }
 
     .quad-bar {
       height: 6px;
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(148, 163, 184, 0.16);
       border-radius: 999px;
       overflow: hidden;
       margin: 8px 0 6px;
@@ -204,13 +214,14 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.35s ease;
     }
 
     .quad-meta {
       display: flex;
       justify-content: space-between;
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
@@ -236,6 +247,10 @@
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.14);
     }
 
+    .s-card.selected-calc {
+      outline: 1px solid rgba(16, 185, 129, 0.65);
+    }
+
     .s-card::before {
       content: "";
       position: absolute;
@@ -255,24 +270,26 @@
     }
 
     .s-title {
-      font-size: 1rem;
+      font-family: var(--display);
+      font-size: 0.88rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
     }
 
     .s-time {
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.73rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .live-tag {
       display: inline-block;
       margin-left: 6px;
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 0.62rem;
+      font-family: var(--display);
+      font-size: 0.58rem;
       background: rgba(56, 189, 248, 0.18);
       color: var(--cyan);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -280,12 +297,12 @@
     }
 
     .dir-badge {
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 0.75rem;
+      font-family: var(--display);
+      font-size: 0.68rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
     }
     .dir-badge.buy {
       background: rgba(16, 185, 129, 0.14);
@@ -306,22 +323,22 @@
     }
 
     .mini {
-      background: rgba(2, 6, 23, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: 8px;
       padding: 6px 4px;
       text-align: center;
     }
     .mini .k {
-      font-family: var(--mono);
-      font-size: 0.6rem;
+      font-family: var(--display);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
       color: var(--muted);
       text-transform: uppercase;
     }
     .mini .v {
       font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 700;
+      font-size: 0.74rem;
       margin-top: 2px;
     }
     .bull { color: var(--emerald); }
@@ -337,7 +354,7 @@
 
     .lvl {
       background: var(--panel-2);
-      border: 1px solid rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.16);
       border-radius: 10px;
       padding: 9px 11px;
       cursor: pointer;
@@ -346,15 +363,14 @@
     .lvl:hover, .lvl:active { border-color: var(--cyan); }
     .lvl .k {
       font-family: var(--mono);
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
     }
     .lvl .v {
       font-family: var(--mono);
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 1.08rem;
       margin-top: 2px;
     }
 
@@ -362,12 +378,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding-top: 9px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
+
+    .btn-sync-sl {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+      font-family: var(--display);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-sync-sl:hover { background: rgba(16, 185, 129, 0.24); }
 
     /* Risk Calculator */
     .calc-panel {
@@ -383,8 +413,9 @@
 
     .field label {
       display: block;
-      font-family: var(--mono);
-      font-size: 0.68rem;
+      font-family: var(--display);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
       color: var(--muted);
       margin-bottom: 5px;
       text-transform: uppercase;
@@ -392,12 +423,12 @@
 
     .field input {
       width: 100%;
-      background: rgba(2, 6, 23, 0.85);
+      background: rgba(2, 6, 23, 0.88);
       border: 1px solid var(--border);
       border-radius: 8px;
       color: #f8fafc;
       font-family: var(--mono);
-      font-size: 0.92rem;
+      font-size: 1rem;
       padding: 8px 10px;
       outline: none;
     }
@@ -405,13 +436,19 @@
 
     .calc-out {
       background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       border-radius: 10px;
       padding: 9px 12px;
       font-family: var(--mono);
     }
-    .calc-out .lbl { font-size: 0.64rem; color: var(--emerald); text-transform: uppercase; }
-    .calc-out .big { font-size: 1.12rem; font-weight: 800; color: #f8fafc; }
+    .calc-out .lbl {
+      font-family: var(--display);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--emerald);
+      text-transform: uppercase;
+    }
+    .calc-out .big { font-size: 1.18rem; color: #f8fafc; margin-top: 2px; }
 
     /* 5-Lead Grid */
     .leads-grid {
@@ -427,18 +464,18 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
-    .lead-card .lid { font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); letter-spacing: 0.08em; }
-    .lead-card .ltitle { font-size: 0.92rem; font-weight: 700; }
-    .lead-card .lsub { font-size: 0.74rem; color: #94a3b8; }
-    .lead-card .ltask { font-size: 0.72rem; color: var(--muted); }
+    .lead-card .lid { font-family: var(--display); font-size: 0.64rem; letter-spacing: 0.14em; color: var(--cyan); }
+    .lead-card .ltitle { font-size: 1.02rem; font-weight: 700; }
+    .lead-card .lsub { font-size: 0.84rem; color: #94a3b8; }
+    .lead-card .ltask { font-size: 0.82rem; color: var(--muted); }
     .lead-card .lstate {
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       color: var(--emerald);
       padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
     }
 
     /* Toast */
@@ -451,7 +488,7 @@
       border: 1px solid var(--cyan);
       color: #f8fafc;
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       padding: 8px 16px;
       border-radius: 999px;
       opacity: 0;
@@ -465,10 +502,10 @@
       margin-top: 26px;
       text-align: center;
       font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       color: var(--muted);
       padding: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
     }
   </style>
 </head>
@@ -478,7 +515,7 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.0</h1>
+          <h1>US30-QUANT v3.1</h1>
           <div class="sub">AI Quad Confluence // 5-Lead Governance → MT5 Ready</div>
         </div>
       </div>
@@ -502,19 +539,19 @@
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
-      <span>Real-time 4-Pillar Alignment Score</span>
+      <span>Feed-Driven 4-Pillar Alignment Score</span>
     </div>
     <section class="quad-grid" id="quadGrid"></section>
 
     <div class="sec-title">
       <h2>// 3-Session Buy &amp; Sell Setups</h2>
-      <span>Tap Entry / SL / TP to Copy for MT5</span>
+      <span>Tap Entry / SL / TP to Copy • Sync SL to Calc</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
     <div class="sec-title">
       <h2>// MT5 Position Size Calculator</h2>
-      <span>US30 Point Value = $1.00 / 1.00 lot (adjust per broker)</span>
+      <span id="calcSessionLabel">US30 Point Value = $1.00 / 1.00 lot (adjust per broker)</span>
     </div>
     <section class="calc-panel">
       <div class="field">
@@ -542,7 +579,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.0 • Source: <code>./leads-feed.json</code> • Always verify exact broker spread &amp; CFD offset on MT5 before entry.
+      US30-QUANT v3.1 • Source: <code>./leads-feed.json</code> • Always verify exact broker spread &amp; CFD offset on MT5 before entry.
     </footer>
   </div>
 
@@ -553,9 +590,9 @@
       updatedAt: "2026-12-31 15:00 PHT",
       approvedBy: "Lead 05 - Risk",
       sessions: {
-        tokyo: { htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 50528, wickLow: 49847, entry: 49940, sl: 49790, tp: 50240, status: "APPROVED" },
-        london: { htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50585, wickLow: 49847, entry: 50325, sl: 50515, tp: 49945, status: "APPROVED" },
-        us: { htf: "NEUTRAL", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 50585, wickLow: 49847, entry: 49890, sl: 49710, tp: 50330, status: "APPROVED" }
+        tokyo: { htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 49514, wickLow: 47713, entry: 47950, sl: 47660, tp: 48530, status: "APPROVED" },
+        london: { htf: "NEUTRAL", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 49514, wickLow: 47713, entry: 49210, sl: 49565, tp: 48500, status: "APPROVED" },
+        us: { htf: "BULLISH", sweep: "BULLISH", trigger3m: "BULLISH", wickHigh: 49514, wickLow: 47713, entry: 48120, sl: 47685, tp: 48990, status: "APPROVED" }
       }
     };
 
@@ -573,11 +610,13 @@
       { id: "LEAD 05", title: "Risk & Governance", sub: "RR & Approval Auditor", task: "Enforces strict SL/TP risk gates and signs off every APPROVED setup.", state: "ACTIVE • SIGNED OFF" }
     ];
 
+    let activeCalcKey = null;
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1600);
+      setTimeout(() => t.classList.remove("show"), 1700);
     }
 
     function copyVal(label, val) {
@@ -618,6 +657,19 @@
       document.getElementById("calcResult").textContent = `${lots.toFixed(2)} lots ($${riskUsd.toFixed(0)})`;
     }
 
+    function selectSessionForCalc(key, slPts, label) {
+      const input = document.getElementById("slPts");
+      if (!input || !slPts) return;
+      activeCalcKey = key;
+      input.value = Math.round(Number(slPts));
+      document.getElementById("calcSessionLabel").textContent = `Synced to ${label} (${Math.round(Number(slPts))} pts)`;
+      document.querySelectorAll(".s-card").forEach((el) => {
+        el.classList.toggle("selected-calc", el.dataset.session === key);
+      });
+      calcRisk();
+      showToast(`Calc synced to ${label}: ${input.value} pts`);
+    }
+
     function scoreSession(s) {
       const isBuy = Number(s.tp) > Number(s.entry);
       const target = isBuy ? "BULL" : "BEAR";
@@ -632,14 +684,39 @@
       return pts;
     }
 
+    function computeQuadFromFeed(data) {
+      const sessions = Object.values(data.sessions || {});
+      if (!sessions.length) {
+        return { q1: 0, q2: 0, q3: 0, q4: 0 };
+      }
+      const avg = (fn) => Math.round(sessions.reduce((sum, s) => sum + fn(s), 0) / sessions.length);
+      const q1 = avg((s) => {
+        const htf = String(s.htf || "").toUpperCase();
+        if (htf.includes("BULL") || htf.includes("BEAR")) return 95;
+        if (htf.includes("NEUT")) return 70;
+        return 50;
+      });
+      const q2 = avg((s) => {
+        const validWick = Number(s.wickHigh) > Number(s.wickLow);
+        const sweepAligned = String(s.sweep || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR");
+        return validWick ? (sweepAligned ? 96 : 82) : 55;
+      });
+      const q3 = avg((s) => {
+        const trigAligned = String(s.trigger3m || "").toUpperCase().includes(Number(s.tp) > Number(s.entry) ? "BULL" : "BEAR");
+        const approved = String(s.status || "").toUpperCase() === "APPROVED";
+        return (approved ? 50 : 20) + (trigAligned ? 46 : 25);
+      });
+      const q4 = avg((s) => scoreSession(s));
+      return { q1, q2, q3, q4 };
+    }
+
     function renderQuad(data) {
-      const arr = Object.values(data.sessions || {});
-      const avg = arr.length ? Math.round(arr.reduce((a, s) => a + scoreSession(s), 0) / arr.length) : 85;
+      const { q1, q2, q3, q4 } = computeQuadFromFeed(data);
       const quads = [
-        { tag: "QUAD 01", name: "HTF Wick Bias", score: 90, note: "D1 / H4 Structure" },
-        { tag: "QUAD 02", name: "Liquidity Sweep", score: 88, note: "Stop-Hunt Sync" },
-        { tag: "QUAD 03", name: "3m Entry Trigger", score: 92, note: "MT5 Timing" },
-        { tag: "QUAD 04", name: "Overall Confluence", score: avg, note: "Lead 05 Approved" }
+        { tag: "QUAD 01", name: "HTF Wick Bias", score: q1, note: "Derived from Feed HTF" },
+        { tag: "QUAD 02", name: "Liquidity Sweep", score: q2, note: "Derived from Wick & Sweep" },
+        { tag: "QUAD 03", name: "3m Entry Trigger", score: q3, note: "Derived from Trigger & Gate" },
+        { tag: "QUAD 04", name: "Overall Confluence", score: q4, note: "Mean Session Score" }
       ];
       document.getElementById("quadGrid").innerHTML = quads.map(q => `
         <div class="quad-card">
@@ -677,9 +754,10 @@
         const rewPts = Math.abs(Number(s.tp) - Number(s.entry));
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
         const score = scoreSession(s);
+        const selected = activeCalcKey === key ? "selected-calc" : "";
 
         return `
-          <article class="s-card ${cls} ${live ? "active-session" : ""}">
+          <article class="s-card ${cls} ${live ? "active-session" : ""} ${selected}" data-session="${key}">
             <div class="s-head">
               <div>
                 <div class="s-title">${m.name}${live ? '<span class="live-tag">LIVE</span>' : ''}</div>
@@ -716,7 +794,7 @@
 
             <div class="s-foot">
               <span>WICK: ${Number(s.wickLow).toLocaleString()} – ${Number(s.wickHigh).toLocaleString()}</span>
-              <span style="color:var(--emerald);font-weight:700">✓ ${s.status || "APPROVED"}</span>
+              <button class="btn-sync-sl" onclick="selectSessionForCalc('${key}', ${riskPts}, '${m.name}')">SYNC ${riskPts}PT SL</button>
             </div>
           </article>
         `;
