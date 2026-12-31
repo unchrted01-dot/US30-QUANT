@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.12 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.13 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -130,7 +130,6 @@
     }
 
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); animation: pulse 1.8s infinite; }
-    .dot.warn { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -273,6 +272,22 @@
     .s-time { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .mode-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); }
 
+    .tv-ref-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+    .tv-ref-bar strong { color: var(--cyan); }
+
     .live-tag {
       display: inline-block;
       margin-left: 7px;
@@ -314,10 +329,6 @@
     .dir-badge.buy { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.6); color: #6ee7b7; }
     .dir-badge.sell { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.6); color: #fda4af; }
 
-    .snip-box { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.28); background: #040914; margin-bottom: 12px; cursor: zoom-in; min-height: 162px; }
-    .snip-svg { display: block; width: 100%; height: 162px; }
-    .snip-caption { position: absolute; bottom: 6px; right: 8px; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--text); font-family: var(--display); font-size: 0.56rem; letter-spacing: 0.1em; padding: 3px 7px; border-radius: 5px; }
-
     .confluence-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .mini { background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 9px; padding: 6px 4px; text-align: center; }
     .mini .k { font-family: var(--display); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
@@ -350,13 +361,6 @@
     .lead-card .ltask { font-size: 0.82rem; color: var(--muted); }
     .lead-card .lstate { font-family: var(--mono); font-size: 0.72rem; color: var(--emerald); padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
 
-    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 120; }
-    .modal.open { display: flex; }
-    .modal-inner { max-width: 960px; width: 100%; background: var(--panel-2); border: 1px solid var(--border-hi); border-radius: 16px; padding: 14px; }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: var(--display); font-size: 0.8rem; color: var(--cyan); }
-    .modal-body svg, .modal-body img { width: 100%; max-height: 75vh; display: block; border-radius: 10px; background: #02040a; }
-    .btn-close { background: transparent; border: 1px solid var(--border-hi); color: var(--text); font-family: var(--mono); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; border: 1px solid var(--cyan); color: #f8fafc; font-family: var(--mono); font-size: 0.82rem; padding: 8px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 130; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     footer { margin-top: 26px; text-align: center; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); padding: 12px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
@@ -368,8 +372,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.12</h1>
-          <div class="sub">3D Orbital HUD // Node 2 (EON 2) Per-Tick Session Price Aligner</div>
+          <h1>US30-QUANT v4.13</h1>
+          <div class="sub">3D Orbital HUD // TradingView Entry Ref + Node 2 (EON 2) Sync</div>
         </div>
       </div>
 
@@ -385,8 +389,8 @@
     </header>
 
     <div class="sec-title">
-      <h2>// Live TradingView Chart</h2>
-      <span>CAPITALCOM:US30 • Node 2 (EON 2) enforces per-session price alignment every tick</span>
+      <h2>// Live TradingView Entry Reference</h2>
+      <span>CAPITALCOM:US30 • Primary chart reference for entries, wicks &amp; structure</span>
     </div>
     <section class="tv-panel pop-3d">
       <div class="tv-toolbar">
@@ -408,11 +412,11 @@
     <section class="quad-grid" id="quadGrid"></section>
     <div class="orb-inspector pop-3d" id="orbInspector">
       <span>ACTIVE ORB: <strong style="color:var(--cyan)" id="orbDetailTitle">QUAD 02 — EON 2 Wick Aligner</strong></span>
-      <span id="orbDetailBody">Node 2 (EON 2) aligns every session candle and level to the active tick price.</span>
+      <span id="orbDetailBody">Node 2 (EON 2) aligns every session entry, SL, and TP to the TradingView tick price.</span>
     </div>
 
     <div class="sec-title">
-      <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
+      <h2>// 3-Session Intraday Setups (TV Reference)</h2>
       <span>SELL SL = Top Wick + 30 • BUY SL = Lowest Wick - 30 (Strong Support Overrides HTF Sell)</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
@@ -447,18 +451,8 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.12 • Node 2 (EON 2) Tick Aligner Active • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code>
+      US30-QUANT v4.13 • Snip Images Removed • TV Entry Reference + Node 2 (EON 2) Tick Aligner Active
     </footer>
-  </div>
-
-  <div class="modal" id="snipModal" onclick="closeSnipModal(event)">
-    <div class="modal-inner">
-      <div class="modal-top">
-        <span id="snipModalTitle">SESSION SNIP</span>
-        <button class="btn-close" onclick="closeSnipModal()">CLOSE</button>
-      </div>
-      <div class="modal-body" id="snipModalBody"></div>
-    </div>
   </div>
 
   <div class="toast" id="toast">Copied!</div>
@@ -469,27 +463,29 @@
     const STRONG_SUPPORT_THRESHOLD = 70;
 
     let tvInterval = "3";
-    let selectedOrbIndex = 1; // Default inspect Node 2 (EON 2)
+    let selectedOrbIndex = 1;
     let latestFeedData = null;
     let activeCalcKey = null;
     let lastExternalTickMs = 0;
     let eon2TickCount = 0;
 
     const SESSION_SPECS = {
-      tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, slBufferPts: 30, volScale: 0.72 },
-      london: { entryOff: 45, slPts: 140, tpPts: 260, half: 280, slBufferPts: 30, volScale: 0.92 },
-      us:     { entryOff: 55, slPts: 180, tpPts: 360, half: 360, slBufferPts: 30, volScale: 1.25 }
+      tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, slBufferPts: 30 },
+      london: { entryOff: 45, slPts: 140, tpPts: 260, half: 280, slBufferPts: 30 },
+      us:     { entryOff: 55, slPts: 180, tpPts: 360, half: 360, slBufferPts: 30 }
     };
 
     const SESSION_META = {
-      tokyo:  { name: "TOKYO / ASIAN",  hours: "07:00 – 15:00 PHT", start: 7,    end: 15, volScale: 0.72 },
-      london: { name: "LONDON SESSION", hours: "16:00 – 23:00 PHT", start: 16,   end: 23, volScale: 0.92 },
-      us:     { name: "NEW YORK / US",  hours: "21:30 – 06:00 PHT", start: 21.5, end: 6,  volScale: 1.25 }
+      tokyo:  { name: "TOKYO / ASIAN",  hours: "07:00 – 15:00 PHT", start: 7,    end: 15 },
+      london: { name: "LONDON SESSION", hours: "16:00 – 23:00 PHT", start: 16,   end: 23 },
+      us:     { name: "NEW YORK / US",  hours: "21:30 – 06:00 PHT", start: 21.5, end: 6 }
     };
 
-    function isTvPriceAligned() {
-      return Number.isFinite(livePriceState.price) && livePriceState.price > 10000;
-    }
+    const livePriceState = {
+      price: null,
+      prevPrice: null,
+      frozenSnapshots: {}
+    };
 
     function getSupportStrength(s) {
       if (!s) return 0;
@@ -524,35 +520,6 @@
       return { isBuy, dir: isBuy ? "BUY" : "SELL", counterTrend: isBuy && !htfBull, supStrength };
     }
 
-    function makeSeedSeries(center, isBull, scale = 1) {
-      const out = [];
-      let cur = center + (isBull ? -48 * scale : 48 * scale);
-      for (let i = 0; i < 12; i++) {
-        const wave = Math.sin(i * 0.9) * 18 * scale;
-        const step = (isBull ? 5.2 : -5.2) * scale + wave * 0.25;
-        cur = +(cur + step).toFixed(1);
-        out.push(cur);
-      }
-      out[out.length - 1] = +Number(center).toFixed(1);
-      return out;
-    }
-
-    const livePriceState = {
-      price: null,
-      prevPrice: null,
-      frozenSnapshots: {},
-      barSeries: { tokyo: [], london: [], us: [] }
-    };
-
-    function ensureBarSeries(key, center, isBull = false) {
-      if (!livePriceState.barSeries[key]?.length) {
-        const scale = SESSION_META[key]?.volScale || 1;
-        livePriceState.barSeries[key] = makeSeedSeries(center, isBull, scale);
-      }
-      return livePriceState.barSeries[key];
-    }
-
-    // Node 2 (EON 2): Per-session tick price alignment engine
     function eon2AlignTick(px, sourceLabel = "EON_2", { notify = false, external = false } = {}) {
       const num = Number(px);
       if (!Number.isFinite(num) || num <= 10000) return;
@@ -575,20 +542,6 @@
       if (input && document.activeElement !== input) input.value = livePriceState.price.toFixed(1);
 
       const data = latestFeedData || FALLBACK;
-      ["tokyo", "london", "us"].forEach((key) => {
-        if (getSessionState(key) === "CLOSED") return;
-        const s = data.sessions?.[key];
-        if (!s) return;
-        const { isBuy } = resolveSessionDirection(s);
-        const series = ensureBarSeries(key, livePriceState.price, isBuy);
-        if (eon2TickCount % 4 === 0 || Math.abs(livePriceState.price - series[series.length - 1]) > 140) {
-          series.shift();
-          series.push(livePriceState.price);
-        } else {
-          series[series.length - 1] = livePriceState.price;
-        }
-      });
-
       anchorIfDrifted(data, livePriceState.price, 60, true);
       renderQuad(data);
       renderSessions(data);
@@ -713,77 +666,61 @@
     const FALLBACK = {
       updatedAt: "EON_2",
       livePrice: null,
-      priceSource: "EON_2_ALIGNED",
+      priceSource: "TV_REF_EON2",
       anchorRule: "WICK_ANCHORED_SL_30",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo:  { mode: "INTRADAY_3M", timeframe: "EON 2 Aligned • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 45, entryOffsetPts: 35, slPts: 110, tpPts: 190, slBufferPts: 30, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
-        london: { mode: "INTRADAY_3M", timeframe: "EON 2 Aligned • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 55, entryOffsetPts: 45, slPts: 140, tpPts: 260, slBufferPts: 30, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
-        us:     { mode: "INTRADAY_3M", timeframe: "EON 2 Aligned • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", supportStrength: 82, entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
+        tokyo:  { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 45, entryOffsetPts: 35, slPts: 110, tpPts: 190, slBufferPts: 30, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
+        london: { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 55, entryOffsetPts: 45, slPts: 140, tpPts: 260, slBufferPts: 30, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" },
+        us:     { mode: "INTRADAY_3M", timeframe: "TV Ref • Short or Strong-Sup BUY", htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", supportStrength: 82, entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED" }
       }
     };
 
     const LEADS = [
-      { id: "LEAD 01", title: "Technical Analyst (Priority)", sub: "3m Structure & Sweep Lead", task: "Owns intraday 3m entries, sweep invalidation, and chart snip verification.", state: "PRIORITY • INTRADAY" },
-      { id: "LEAD 02", title: "Node 2 / EON 2 Price Aligner", sub: "1D / 4H / 3m Per-Tick Sync", task: "Aligns every session candle and level to the active tick price every cycle.", state: "ACTIVE • ALIGNING" },
+      { id: "LEAD 01", title: "Technical Analyst (Priority)", sub: "3m Structure & Sweep Lead", task: "Owns intraday 3m entries using TradingView as the primary price reference.", state: "PRIORITY • INTRADAY" },
+      { id: "LEAD 02", title: "Node 2 / EON 2 Price Aligner", sub: "1D / 4H / 3m Per-Tick Sync", task: "Aligns every session entry, SL, and TP to the active tick price every cycle.", state: "ACTIVE • ALIGNING" },
       { id: "LEAD 03", title: "Execution Timing", sub: "MT5 Trigger Specialist", task: "Confirms spread, session timing, and immediate entry readiness.", state: "ACTIVE • ARMED" },
-      { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Snip Ops", task: "Syncs JSON feed, snip paths, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
+      { id: "LEAD 04", title: "Quant AI & Telemetry", sub: "Feed & Level Ops", task: "Syncs JSON feed, TV reference prices, and Quad confluence scores.", state: "ACTIVE • SYNCED" },
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Enforces ±30 wick-anchored SL buffers and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
 
-    function getFreshResistanceZone(series, s, px, isBull) {
-      const bars = Array.isArray(series) && series.length ? series : [px];
+    function getFreshZone(s, px, isBull) {
       if (!isBull) {
-        const swingHigh = Math.max(...bars, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
-        const validHigh = Number.isFinite(swingHigh) ? swingHigh : px + 45;
+        const validHigh = Math.max(px + 28, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
         const resLow  = Math.max(px + 12, validHigh - 18);
         const resHigh = Math.max(resLow + 28, validHigh + 24);
         return { low: +resLow.toFixed(1), high: +resHigh.toFixed(1) };
       }
-      const swingLow = Math.min(...bars, Number(s?.h4Low) || Infinity, Number(s?.d1Low) || Infinity);
-      const validLow = Number.isFinite(swingLow) ? swingLow : px - 45;
+      const validLow = Math.min(px - 28, Number(s?.h4Low) || Infinity, Number(s?.d1Low) || Infinity);
       const supHigh = Math.min(px - 12, validLow + 18);
       const supLow  = Math.min(supHigh - 28, validLow - 24);
       return { low: +supLow.toFixed(1), high: +supHigh.toFixed(1) };
     }
 
-    function computeWickAnchoredSl(isBull, bars, s, entry, bufferPts) {
-      const seriesHigh = Array.isArray(bars) && bars.length ? Math.max(...bars) : entry;
-      const seriesLow  = Array.isArray(bars) && bars.length ? Math.min(...bars) : entry;
-
+    function computeWickAnchoredSl(isBull, s, entry, bufferPts) {
       const topWick = Math.max(
-        seriesHigh,
         Number(s?.wickHigh) || -Infinity,
         Number(s?.d1High)   || -Infinity,
         Number(s?.h4High)   || -Infinity,
         Number(s?.zoneHigh) || -Infinity,
         entry
       );
-
       const lowWick = Math.min(
-        seriesLow,
         Number.isFinite(Number(s?.wickLow))  ? Number(s.wickLow)  : Infinity,
         Number.isFinite(Number(s?.d1Low))    ? Number(s.d1Low)    : Infinity,
         Number.isFinite(Number(s?.h4Low))    ? Number(s.h4Low)    : Infinity,
         Number.isFinite(Number(s?.zoneLow))  ? Number(s.zoneLow)  : Infinity,
         entry
       );
-
       return {
-        topWick,
-        lowWick,
         sl: !isBull ? +(topWick + bufferPts).toFixed(1) : +(lowWick - bufferPts).toFixed(1)
       };
     }
 
     function captureFreezeSnapshot(key, s, force = false) {
       if (!force && livePriceState.frozenSnapshots[key]) return;
-      const { isBuy } = resolveSessionDirection(s);
-      const baseSeries = ensureBarSeries(key, Number(s.entry || livePriceState.price || 49305.4), isBuy);
-
       livePriceState.frozenSnapshots[key] = {
-        series: [...baseSeries],
         entry: s.entry, sl: s.sl, tp: s.tp,
         slBufferPts: s.slBufferPts,
         zoneLow: s.zoneLow, zoneHigh: s.zoneHigh,
@@ -807,16 +744,7 @@
           captureFreezeSnapshot(key, s, false);
           const snap = livePriceState.frozenSnapshots[key];
           if (snap && snap.entry != null) {
-            Object.assign(s, {
-              entry: snap.entry, sl: snap.sl, tp: snap.tp,
-              slBufferPts: snap.slBufferPts,
-              zoneLow: snap.zoneLow, zoneHigh: snap.zoneHigh,
-              wickHigh: snap.wickHigh, wickLow: snap.wickLow,
-              d1High: snap.d1High, d1Low: snap.d1Low,
-              h4High: snap.h4High, h4Low: snap.h4Low,
-              m3High: snap.m3High, m3Low: snap.m3Low
-            });
-            livePriceState.barSeries[key] = [...snap.series];
+            Object.assign(s, snap);
             return;
           }
         }
@@ -826,23 +754,21 @@
         const bufferPts = Number(s.slBufferPts ?? def.slBufferPts ?? 30);
         const { isBuy: isBull } = resolveSessionDirection(s);
 
-        const series = ensureBarSeries(key, px, isBull);
         const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.zoneLow == null || s.zoneHigh == null;
         const drifted = Math.abs(px - Number(s.entry)) > maxDriftPts;
         if (!force && !missingLevels && !drifted) return;
 
-        const zone  = getFreshResistanceZone(series, s, px, isBull);
+        const zone  = getFreshZone(s, px, isBull);
         const entry = +(isBull ? zone.high : zone.low + (zone.high - zone.low) * 0.35).toFixed(1);
-        const { topWick, lowWick, sl } = computeWickAnchoredSl(
+        const hi    = +(px + half).toFixed(1);
+        const lo    = +(px - half).toFixed(1);
+        const { sl } = computeWickAnchoredSl(
           isBull,
-          series,
-          { ...s, zoneLow: zone.low, zoneHigh: zone.high },
+          { ...s, zoneLow: zone.low, zoneHigh: zone.high, wickHigh: hi, wickLow: lo },
           entry,
           bufferPts
         );
         const tp   = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
-        const hi   = +Math.max(px + half, topWick + bufferPts + 25, tp + 60).toFixed(1);
-        const lo   = +Math.min(px - half, lowWick - bufferPts - 25, tp - 60).toFixed(1);
         const span = hi - lo;
 
         Object.assign(s, {
@@ -919,127 +845,6 @@
         summary: `EON 2 aligned ${stackedCount}/${sessions.length} sessions on tick #${eon2TickCount}`,
         issues
       };
-    }
-
-    function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj, sessionState, isBuy, counterTrend) {
-      const scale = (SESSION_SPECS[key] && SESSION_SPECS[key].volScale) || 1;
-      const isFrozen = sessionState === "CLOSED";
-      const chartTop = 42, chartBot = 214, span = chartBot - chartTop;
-
-      const entryNum = Number(entry) || Number(livePriceState.price) || 49305.4;
-      const slNum    = Number(sl)    || entryNum;
-      const tpNum    = Number(tp)    || entryNum;
-      const zLow     = Number(sessionObj?.zoneLow  ?? entryNum - 12);
-      const zHigh    = Number(sessionObj?.zoneHigh ?? entryNum + 24);
-
-      const lastPrice = isFrozen
-        ? Number((livePriceState.frozenSnapshots[key]?.series?.slice(-1)[0]) ?? entryNum)
-        : (Number.isFinite(livePriceState.price) ? Number(livePriceState.price) : entryNum);
-
-      const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
-        ? livePriceState.frozenSnapshots[key].series
-        : ensureBarSeries(key, lastPrice, isBuy);
-
-      const coreMin = Math.min(entryNum, slNum, tpNum, zLow, lastPrice, ...closes);
-      const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, lastPrice, ...closes);
-      const rawSpan = Math.max(80, coreMax - coreMin);
-      const pad     = rawSpan * 0.14;
-      const viewLo  = coreMin - pad;
-      const viewHi  = coreMax + pad;
-
-      const toY = (p) => {
-        const ratio = (Number(p) - viewLo) / Math.max(1, viewHi - viewLo);
-        const clamped = Math.max(0.03, Math.min(0.97, ratio));
-        return chartBot - clamped * span;
-      };
-
-      const entryY = toY(entryNum);
-      const slY    = toY(slNum);
-      const tpY    = toY(tpNum);
-      const liveY  = toY(lastPrice);
-
-      const tpTop = Math.min(entryY, tpY), tpH = Math.max(4, Math.abs(tpY - entryY));
-      const slTop = Math.min(entryY, slY), slH = Math.max(4, Math.abs(slY - entryY));
-
-      const zTop = Math.min(toY(zHigh), toY(zLow));
-      const zH   = Math.max(6, Math.abs(toY(zLow) - toY(zHigh)));
-      const zoneLabel = isBuy ? "FRESH SUP" : "FRESH RES";
-      const zoneStroke = isBuy ? "#34d399" : "#fb7185";
-      const zoneText = isBuy ? "#6ee7b7" : "#fda4af";
-      const zoneRect = `<rect x="24" y="${zTop.toFixed(1)}" width="592" height="${zH.toFixed(1)}" fill="${zoneStroke}" fill-opacity="0.2" stroke="${zoneStroke}" stroke-opacity="0.55" stroke-width="1"/>
-        <text x="28" y="${(zTop + 11).toFixed(1)}" fill="${zoneText}" font-family="monospace" font-size="8.5" font-weight="bold">${zoneLabel} ${zLow.toFixed(0)}–${zHigh.toFixed(0)}</text>`;
-
-      const candles = closes.map((closeP, i) => {
-        const prevP = i === 0 ? Number(closes[0]) - (isBuy ? -7 : 7) : Number(closes[i - 1]);
-        const openP = (prevP + Number(closeP)) / 2;
-        const o = toY(openP);
-        const c = toY(closeP);
-        const body = Math.abs(c - o);
-        const minBody = i === closes.length - 1 ? 9 : 6;
-        const drawH = Math.max(minBody, Math.min(34, body));
-        const topY = body < minBody ? (o + c) / 2 - drawH / 2 : Math.min(o, c);
-        const wickPad = (7 + ((i * 5) % 9)) * scale;
-        const h = Math.max(chartTop, topY - wickPad);
-        const l = Math.min(chartBot, topY + drawH + wickPad);
-        const col = closeP >= openP ? "#10b981" : "#f43f5e";
-        const x = 44 + i * 44;
-        const isLast = i === closes.length - 1;
-        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="${isLast ? "2.4" : "1.7"}"/>
-                <rect x="${x}" y="${topY.toFixed(1)}" width="14" height="${drawH.toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${isFrozen ? "0.65" : (isLast ? "1" : "0.9")}"/>`;
-      }).join("");
-
-      const prevPx = livePriceState.prevPrice ?? lastPrice;
-      const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= prevPx ? "#38bdf8" : "#f472b6");
-      const tagText = isFrozen ? "3M FROZEN" : (counterTrend ? "EON2 SUP BUY" : "EON2 ALIGNED");
-      const pxBadgeY = Math.abs(liveY - entryY) < 16
-        ? (liveY <= entryY ? liveY - 22 : liveY + 10)
-        : (liveY - 9);
-
-      return `<svg class="snip-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bg-${key}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#071124"/>
-            <stop offset="100%" stop-color="#030711"/>
-          </linearGradient>
-        </defs>
-        <rect width="640" height="248" fill="url(#bg-${key})"/>
-
-        <rect x="24" y="${tpTop.toFixed(1)}" width="592" height="${tpH.toFixed(1)}" fill="#10b981" fill-opacity="0.14"/>
-        <rect x="24" y="${slTop.toFixed(1)}" width="592" height="${slH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.15"/>
-        ${zoneRect}
-
-        <line x1="24" y1="${tpY.toFixed(1)}" x2="616" y2="${tpY.toFixed(1)}" stroke="#10b981" stroke-width="1.3" stroke-dasharray="5 3"/>
-        <text x="612" y="${(tpY - 4).toFixed(1)}" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">TP ${tpNum.toFixed(1)}</text>
-
-        <line x1="24" y1="${entryY.toFixed(1)}" x2="616" y2="${entryY.toFixed(1)}" stroke="#38bdf8" stroke-width="1.5"/>
-        <text x="612" y="${(entryY - 4).toFixed(1)}" text-anchor="end" fill="#7dd3fc" font-family="monospace" font-size="9.5" font-weight="bold">ENTRY ${entryNum.toFixed(1)}</text>
-
-        <line x1="24" y1="${slY.toFixed(1)}" x2="616" y2="${slY.toFixed(1)}" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="4 3"/>
-        <text x="612" y="${(slY + 12).toFixed(1)}" text-anchor="end" fill="#fda4af" font-family="monospace" font-size="9.5" font-weight="bold">SL ${slNum.toFixed(1)}</text>
-
-        ${candles}
-
-        <line x1="24" y1="${liveY.toFixed(1)}" x2="616" y2="${liveY.toFixed(1)}" stroke="${liveColor}" stroke-width="1.6" stroke-dasharray="2 2"/>
-        <rect x="528" y="${pxBadgeY.toFixed(1)}" width="86" height="17" rx="3" fill="${liveColor}"/>
-        <text x="610" y="${(pxBadgeY + 12).toFixed(1)}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">PX ${lastPrice.toFixed(1)}</text>
-
-        <text x="24" y="21" fill="${liveColor}" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${tagText})</text>
-        <text x="616" y="21" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10">E:${entryNum.toFixed(0)} SL:${slNum.toFixed(0)} TP:${tpNum.toFixed(0)}</text>
-      </svg>`;
-    }
-
-    function openSnipModalFromBox(boxEl, title) {
-      const body = document.getElementById("snipModalBody");
-      const svg = boxEl.querySelector("svg.snip-svg");
-      if (svg) body.innerHTML = svg.outerHTML;
-      document.getElementById("snipModalTitle").textContent = title;
-      document.getElementById("snipModal").classList.add("open");
-    }
-
-    function closeSnipModal(e) {
-      if (!e || e.target.id === "snipModal" || e.target.classList.contains("btn-close")) {
-        document.getElementById("snipModal").classList.remove("open");
-      }
     }
 
     function showToast(msg) {
@@ -1185,7 +990,7 @@
       const liveCount = ["tokyo", "london", "us"].filter(isSessionLive).length;
       const r = 46, circ = 2 * Math.PI * r;
       const orbs = [
-        { tag: "QUAD 01", name: "3m TA Trigger", score: qData.q1, issues: qData.q1Issues, note: `TV ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} • ${liveCount} Live`, color: "#38bdf8", glow: "rgba(56,189,248,0.28)", detail: `Synced to TradingView ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} context across Tokyo, London, and US sessions.` },
+        { tag: "QUAD 01", name: "3m TA Trigger", score: qData.q1, issues: qData.q1Issues, note: `TV ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} • ${liveCount} Live`, color: "#38bdf8", glow: "rgba(56,189,248,0.28)", detail: `Synced to TradingView ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} entry reference.` },
         { tag: "QUAD 02", name: "EON 2 Wick Aligner", score: qData.q2, issues: qData.q2Issues, note: `Node 2 • Tick #${eon2TickCount}`, color: "#10b981", glow: "rgba(16,185,129,0.28)", detail: qData.q2Summary },
         { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: qData.q3, issues: qData.q3Issues, note: "Approval Status", color: "#a78bfa", glow: "rgba(167,139,250,0.28)", detail: `Approved by ${data.approvedBy || "Lead 05 - Risk"} with ±30 wick-anchored SL buffers.` },
         { tag: "QUAD 04", name: "Overall Confluence", score: qData.q4, issues: qData.q4Issues, note: "Mean Session Score", color: "#34d399", glow: "rgba(52,211,153,0.28)", detail: "Composite intraday readiness including strong-support counter-trend BUY setups." }
@@ -1257,8 +1062,6 @@
         const entryVal = Number(snap?.entry ?? s.entry ?? activePx);
         const slVal    = Number(snap?.sl ?? s.sl ?? (entryVal + 110));
         const tpVal    = Number(snap?.tp ?? s.tp ?? (entryVal - 190));
-        const hiVal    = Number(snap?.wickHigh ?? s.wickHigh ?? (entryVal + 220));
-        const loVal    = Number(snap?.wickLow ?? s.wickLow ?? (entryVal - 220));
         const zoneLow  = Number(snap?.zoneLow ?? s.zoneLow ?? (entryVal - 12));
         const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 24));
         const bufVal   = Number(snap?.slBufferPts ?? s.slBufferPts ?? 30);
@@ -1268,10 +1071,7 @@
         const riskPts = +Math.abs(entryVal - slVal).toFixed(1);
         const rewPts  = +Math.abs(tpVal - entryVal).toFixed(1);
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
-        const score = scoreSession({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
         const selected = activeCalcKey === key ? "selected-calc" : "";
-        const sessionForSvg = { ...s, zoneLow, zoneHigh };
-        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, entryVal, slVal, tpVal, hiVal, loVal, sessionForSvg, state, isBuy, counterTrend);
 
         const statusBadge = isLive
           ? '<span class="live-tag">LIVE</span>'
@@ -1279,7 +1079,7 @@
 
         const modeNote = counterTrend
           ? `STRONG SUP (${supStrength}%) • BUY OVERRIDE`
-          : (isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "EON 2 ALIGNED"));
+          : (isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "TV REF • EON 2"));
 
         return `
           <article class="s-card pop-3d ${cls} ${isLive ? "active-session" : ""} ${isFrozen ? "frozen-session" : ""} ${selected}" data-session="${key}">
@@ -1296,9 +1096,9 @@
               <span>${modeNote}</span>
             </div>
 
-            <div class="snip-box" data-key="${key}" onclick="openSnipModalFromBox(this, '${m.name} — ${dir} CANDLE S/R SNIP')">
-              ${candleSvg}
-              <span class="snip-caption">${isFrozen ? "FROZEN • ZOOM" : "EON 2 • ZOOM"}</span>
+            <div class="tv-ref-bar">
+              <span>TV REF: <strong>CAPITALCOM:US30</strong></span>
+              <span>PX: <strong>${activePx.toFixed(1)}</strong></span>
             </div>
 
             <div class="confluence-row">
