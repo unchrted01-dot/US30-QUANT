@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.10 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.11 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -368,8 +368,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.10</h1>
-          <div class="sub">3D Orbital HUD // Seeded Candles + External/Fallback Tick Sync</div>
+          <h1>US30-QUANT v4.11</h1>
+          <div class="sub">3D Orbital HUD // TV-Aligned Candles + Counter-Trend Support BUY</div>
         </div>
       </div>
 
@@ -386,7 +386,7 @@
 
     <div class="sec-title">
       <h2>// Live TradingView Chart</h2>
-      <span>CAPITALCOM:US30 • Cross-origin iframe blocks direct tick read; feed via JSON, WS, postMessage, or BroadcastChannel</span>
+      <span>CAPITALCOM:US30 • Unaligned candlesticks are automatically hidden</span>
     </div>
     <section class="tv-panel pop-3d">
       <div class="tv-toolbar">
@@ -413,7 +413,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>SELL SL = Top Wick + 30 • BUY SL = Lowest Wick - 30</span>
+      <span>SELL SL = Top Wick + 30 • BUY SL = Lowest Wick - 30 (Strong Support Overrides HTF Sell)</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -447,7 +447,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.10 • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code> • Optional <code>?stream=wss://...</code>
+      US30-QUANT v4.11 • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code> • Optional <code>?stream=wss://...</code>
     </footer>
   </div>
 
@@ -466,6 +466,9 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const TV_SYMBOL = "CAPITALCOM:US30";
+    const TV_ALIGN_WINDOW_MS = 12000;
+    const STRONG_SUPPORT_THRESHOLD = 70;
+
     let tvInterval = "3";
     let selectedOrbIndex = 0;
     let latestFeedData = null;
@@ -483,6 +486,43 @@
       london: { name: "LONDON SESSION", hours: "16:00 – 23:00 PHT", start: 16,   end: 23, volScale: 0.92 },
       us:     { name: "NEW YORK / US",  hours: "21:30 – 06:00 PHT", start: 21.5, end: 6,  volScale: 1.25 }
     };
+
+    function isTvPriceAligned() {
+      return Number.isFinite(livePriceState.price) && (Date.now() - lastExternalTickMs <= TV_ALIGN_WINDOW_MS);
+    }
+
+    function getSupportStrength(s) {
+      if (!s) return 0;
+      if (s.strongSupport === true) return 90;
+      const raw = Number(s.supportStrength ?? s.supportScore);
+      if (Number.isFinite(raw)) return Math.max(0, Math.min(100, raw));
+      const w = getSessionWicks(s);
+      const hasSupCluster = w.clusters.some(c => c.side === "SUP" && c.tfs.length >= 2);
+      const sweepBull = String(s.sweep || "").toUpperCase().includes("BULL");
+      const trigBull  = String(s.trigger3m || "").toUpperCase().includes("BULL");
+      return (hasSupCluster ? 55 : 20) + (sweepBull ? 20 : 0) + (trigBull ? 20 : 0);
+    }
+
+    function resolveSessionDirection(s) {
+      const explicitDir = String(s?.direction || s?.side || "").toUpperCase();
+      const supStrength = getSupportStrength(s);
+      const strongSup = supStrength >= STRONG_SUPPORT_THRESHOLD;
+
+      if (explicitDir === "BUY" || explicitDir === "LONG") {
+        return { isBuy: true, dir: "BUY", counterTrend: String(s?.htf || "").toUpperCase().includes("BEAR"), supStrength };
+      }
+      if (strongSup && (explicitDir === "SELL" || explicitDir === "SHORT" || String(s?.htf || "").toUpperCase().includes("BEAR"))) {
+        return { isBuy: true, dir: "BUY", counterTrend: true, supStrength };
+      }
+      if (explicitDir === "SELL" || explicitDir === "SHORT") {
+        return { isBuy: false, dir: "SELL", counterTrend: false, supStrength };
+      }
+
+      const trigBull = String(s?.trigger3m || "").toUpperCase().includes("BULL");
+      const htfBull  = String(s?.htf || "").toUpperCase().includes("BULL");
+      const isBuy    = strongSup || trigBull || htfBull;
+      return { isBuy, dir: isBuy ? "BUY" : "SELL", counterTrend: isBuy && !htfBull, supStrength };
+    }
 
     function makeSeedSeries(center, isBull, scale = 1) {
       const out = [];
@@ -534,8 +574,8 @@
       ["tokyo", "london", "us"].forEach((key) => {
         if (getSessionState(key) === "CLOSED") return;
         const s = data.sessions?.[key];
-        const isBull = String(s?.trigger3m || s?.htf || "").toUpperCase().includes("BULL");
-        const series = ensureBarSeries(key, livePriceState.price, isBull);
+        const { isBuy } = resolveSessionDirection(s);
+        const series = ensureBarSeries(key, livePriceState.price, isBuy);
         if (Math.random() < 0.25 || Math.abs(livePriceState.price - series[series.length - 1]) > 140) {
           series.shift();
           series.push(livePriceState.price);
@@ -593,17 +633,20 @@
       }
     }
 
-    function tickFallbackMotion() {
-      if (Date.now() - lastExternalTickMs < 8000) return;
-      const anyLive = ["tokyo", "london", "us"].some(isSessionLive);
-      if (!anyLive) return;
-
-      const base = Number.isFinite(livePriceState.price)
-        ? livePriceState.price
-        : Number(latestFeedData?.sessions?.us?.entry || 49305);
-      const drift = (Math.random() - 0.5) * 14;
-      const next = Math.max(40000, Math.min(60000, Number((base + drift).toFixed(1))));
-      ingestPrice(next, "DRIFT_SIM", { reanchor: false, notify: false, external: false });
+    function refreshAlignmentUi() {
+      const dot = document.getElementById("feedDot");
+      const text = document.getElementById("feedText");
+      if (isTvPriceAligned()) {
+        dot.className = "dot";
+        text.textContent = "TV ALIGNED";
+      } else {
+        dot.className = "dot warn";
+        text.textContent = "UNALIGNED";
+      }
+      if (latestFeedData) {
+        renderQuad(latestFeedData);
+        renderSessions(latestFeedData);
+      }
     }
 
     function getPhtHour() {
@@ -676,9 +719,9 @@
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo:  { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (TopWick+30 SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 35, slPts: 110, tpPts: 190, slBufferPts: 30, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
-        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection (TopWick+30 SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 45, slPts: 140, tpPts: 260, slBufferPts: 30, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
-        us:     { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Intraday R1 to S1 (TopWick+30 SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
+        tokyo:  { mode: "INTRADAY_3M", timeframe: "1D/4H Short or Strong-Support BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 45, entryOffsetPts: 35, slPts: 110, tpPts: 190, slBufferPts: 30, wickHalfRangePts: 220, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
+        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short or Strong-Support BUY", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", supportStrength: 55, entryOffsetPts: 45, slPts: 140, tpPts: 260, slBufferPts: 30, wickHalfRangePts: 280, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
+        us:     { mode: "INTRADAY_3M", timeframe: "1D/4H Short or Strong-Support BUY", htf: "BEARISH", sweep: "BULLISH", trigger3m: "BULLISH", supportStrength: 82, entryOffsetPts: 55, slPts: 180, tpPts: 360, slBufferPts: 30, wickHalfRangePts: 360, entry: null, sl: null, tp: null, zoneLow: null, zoneHigh: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
       }
     };
 
@@ -692,16 +735,17 @@
 
     function getFreshResistanceZone(series, s, px, isBull) {
       const bars = Array.isArray(series) && series.length ? series : [px];
-      const swingHigh = Math.max(...bars, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
-      const validHigh = Number.isFinite(swingHigh) ? swingHigh : px + 45;
-
       if (!isBull) {
+        const swingHigh = Math.max(...bars, Number(s?.h4High) || -Infinity, Number(s?.d1High) || -Infinity);
+        const validHigh = Number.isFinite(swingHigh) ? swingHigh : px + 45;
         const resLow  = Math.max(px + 12, validHigh - 18);
         const resHigh = Math.max(resLow + 28, validHigh + 24);
         return { low: +resLow.toFixed(1), high: +resHigh.toFixed(1) };
       }
-      const supHigh = Math.min(px - 12, Math.min(...bars) + 18);
-      const supLow  = Math.min(supHigh - 28, Math.min(...bars) - 24);
+      const swingLow = Math.min(...bars, Number(s?.h4Low) || Infinity, Number(s?.d1Low) || Infinity);
+      const validLow = Number.isFinite(swingLow) ? swingLow : px - 45;
+      const supHigh = Math.min(px - 12, validLow + 18);
+      const supLow  = Math.min(supHigh - 28, validLow - 24);
       return { low: +supLow.toFixed(1), high: +supHigh.toFixed(1) };
     }
 
@@ -736,7 +780,8 @@
 
     function captureFreezeSnapshot(key, s, force = false) {
       if (!force && livePriceState.frozenSnapshots[key]) return;
-      const baseSeries = ensureBarSeries(key, Number(s.entry || livePriceState.price || 49305), false);
+      const { isBuy } = resolveSessionDirection(s);
+      const baseSeries = ensureBarSeries(key, Number(s.entry || livePriceState.price || 49305), isBuy);
 
       livePriceState.frozenSnapshots[key] = {
         series: [...baseSeries],
@@ -780,7 +825,7 @@
         const tpPts     = Number(s.tpPts ?? def.tpPts);
         const half      = Number(s.wickHalfRangePts ?? def.half);
         const bufferPts = Number(s.slBufferPts ?? def.slBufferPts ?? 30);
-        const isBull    = String(s.trigger3m || s.htf || "").toUpperCase().includes("BULL");
+        const { isBuy: isBull } = resolveSessionDirection(s);
 
         const series = ensureBarSeries(key, px, isBull);
         const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.zoneLow == null || s.zoneHigh == null;
@@ -797,7 +842,7 @@
           bufferPts
         );
         const tp   = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
-        const hi   = +Math.max(px + half, topWick + bufferPts + 25).toFixed(1);
+        const hi   = +Math.max(px + half, topWick + bufferPts + 25, tp + 60).toFixed(1);
         const lo   = +Math.min(px - half, lowWick - bufferPts - 25, tp - 60).toFixed(1);
         const span = hi - lo;
 
@@ -860,7 +905,7 @@
       for (const [key, s] of Object.entries(data.sessions || {})) {
         const tag = key.toUpperCase();
         const w = getSessionWicks(s);
-        const isBuy = Number(s.tp) > Number(s.entry);
+        const { isBuy } = resolveSessionDirection(s);
         const rangeOk = Number(s.wickHigh) > Number(s.wickLow);
         const hasStacked = w.clusters.some(c => c.tfs.length >= 2);
         const slClear = isBuy ? Number(s.sl) <= w.m3Low + 80 : Number(s.sl) >= w.m3High - 80;
@@ -877,28 +922,27 @@
       };
     }
 
-    function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj, sessionState) {
+    function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj, sessionState, isBuy, counterTrend) {
       const scale = (SESSION_SPECS[key] && SESSION_SPECS[key].volScale) || 1;
       const isFrozen = sessionState === "CLOSED";
+      const aligned = isFrozen || isTvPriceAligned();
       const chartTop = 42, chartBot = 214, span = chartBot - chartTop;
-      const isBull = String(sessionObj?.trigger3m || sessionObj?.htf || "").toUpperCase().includes("BULL");
 
-      const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
-        ? livePriceState.frozenSnapshots[key].series
-        : ensureBarSeries(key, Number(entry || livePriceState.price || 49305), isBull);
-
-      const hasLive = Number.isFinite(livePriceState.price);
-      const lastPrice = isFrozen
-        ? Number(closes[closes.length - 1] ?? entry)
-        : (hasLive ? Number(livePriceState.price) : Number(closes[closes.length - 1] ?? entry));
-
-      const entryNum = Number(entry) || lastPrice;
+      const entryNum = Number(entry) || Number(livePriceState.price) || 49305;
       const slNum    = Number(sl)    || entryNum;
       const tpNum    = Number(tp)    || entryNum;
-      const isBuy    = tpNum >= entryNum;
+      const zLow     = Number(sessionObj?.zoneLow  ?? entryNum - 12);
+      const zHigh    = Number(sessionObj?.zoneHigh ?? entryNum + 24);
 
-      const zLow  = Number(sessionObj?.zoneLow  ?? entryNum - 12);
-      const zHigh = Number(sessionObj?.zoneHigh ?? entryNum + 24);
+      const lastPrice = isFrozen
+        ? Number((livePriceState.frozenSnapshots[key]?.series?.slice(-1)[0]) ?? entryNum)
+        : (Number.isFinite(livePriceState.price) ? Number(livePriceState.price) : entryNum);
+
+      const closes = aligned
+        ? ((isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
+            ? livePriceState.frozenSnapshots[key].series
+            : ensureBarSeries(key, lastPrice, isBuy))
+        : [];
 
       const coreMin = Math.min(entryNum, slNum, tpNum, zLow, lastPrice, ...closes);
       const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, lastPrice, ...closes);
@@ -923,12 +967,13 @@
 
       const zTop = Math.min(toY(zHigh), toY(zLow));
       const zH   = Math.max(6, Math.abs(toY(zLow) - toY(zHigh)));
-      const zoneRect = !isBuy
-        ? `<rect x="24" y="${zTop.toFixed(1)}" width="592" height="${zH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.22" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1"/>
-           <text x="28" y="${(zTop + 11).toFixed(1)}" fill="#fda4af" font-family="monospace" font-size="8.5" font-weight="bold">FRESH RES ${zLow.toFixed(0)}–${zHigh.toFixed(0)}</text>`
-        : "";
+      const zoneLabel = isBuy ? "FRESH SUP" : "FRESH RES";
+      const zoneStroke = isBuy ? "#34d399" : "#fb7185";
+      const zoneText = isBuy ? "#6ee7b7" : "#fda4af";
+      const zoneRect = `<rect x="24" y="${zTop.toFixed(1)}" width="592" height="${zH.toFixed(1)}" fill="${zoneStroke}" fill-opacity="0.2" stroke="${zoneStroke}" stroke-opacity="0.55" stroke-width="1"/>
+        <text x="28" y="${(zTop + 11).toFixed(1)}" fill="${zoneText}" font-family="monospace" font-size="8.5" font-weight="bold">${zoneLabel} ${zLow.toFixed(0)}–${zHigh.toFixed(0)}</text>`;
 
-      const candles = closes.map((closeP, i) => {
+      const candles = aligned ? closes.map((closeP, i) => {
         const prevP = i === 0 ? Number(closes[0]) - (isBuy ? -7 : 7) : Number(closes[i - 1]);
         const openP = (prevP + Number(closeP)) / 2;
         const o = toY(openP);
@@ -945,11 +990,15 @@
         const isLast = i === closes.length - 1;
         return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="${isLast ? "2.4" : "1.7"}"/>
                 <rect x="${x}" y="${topY.toFixed(1)}" width="14" height="${drawH.toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${isFrozen ? "0.65" : (isLast ? "1" : "0.9")}"/>`;
-      }).join("");
+      }).join("") : `
+        <rect x="130" y="96" width="380" height="54" rx="8" fill="#0f172a" fill-opacity="0.92" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="320" y="119" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="11" font-weight="bold">CANDLES HIDDEN — NOT ALIGNED TO TV</text>
+        <text x="320" y="137" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9.5">SET PX OR STREAM LIVE US30 TO SHOW 3M BARS</text>
+      `;
 
       const prevPx = livePriceState.prevPrice ?? lastPrice;
-      const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= prevPx ? "#38bdf8" : "#f472b6");
-      const tagText = isFrozen ? "3M FROZEN" : ((Date.now() - lastExternalTickMs < 8000) ? "3M SYNC" : "3M SIM");
+      const liveColor = !aligned ? "#f59e0b" : (isFrozen ? "#94a3b8" : (lastPrice >= prevPx ? "#38bdf8" : "#f472b6"));
+      const tagText = isFrozen ? "3M FROZEN" : (aligned ? (counterTrend ? "3M SUP BUY" : "3M TV") : "UNALIGNED");
       const pxBadgeY = Math.abs(liveY - entryY) < 16
         ? (liveY <= entryY ? liveY - 22 : liveY + 10)
         : (liveY - 9);
@@ -982,7 +1031,7 @@
         <rect x="528" y="${pxBadgeY.toFixed(1)}" width="86" height="17" rx="3" fill="${liveColor}"/>
         <text x="610" y="${(pxBadgeY + 12).toFixed(1)}" text-anchor="end" fill="#030711" font-family="monospace" font-size="9.5" font-weight="bold">PX ${lastPrice.toFixed(1)}</text>
 
-        <text x="24" y="21" fill="${isFrozen ? "#94a3b8" : "#38bdf8"}" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${tagText})</text>
+        <text x="24" y="21" fill="${liveColor}" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${tagText})</text>
         <text x="616" y="21" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10">E:${entryNum.toFixed(0)} SL:${slNum.toFixed(0)} TP:${tpNum.toFixed(0)}</text>
       </svg>`;
     }
@@ -1046,12 +1095,13 @@
     }
 
     function scoreSession(s) {
-      const isBuy = Number(s.tp) > Number(s.entry);
+      const { isBuy, supStrength } = resolveSessionDirection(s);
       const target = isBuy ? "BULL" : "BEAR";
       let pts = 0;
-      if (String(s.trigger3m).toUpperCase().includes(target)) pts += 40;
+      if (String(s.trigger3m).toUpperCase().includes(target) || (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD)) pts += 40;
       if (String(s.sweep).toUpperCase().includes(target)) pts += 25;
       if (String(s.htf).toUpperCase().includes(target)) pts += 15;
+      else if (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD) pts += 15;
       else if (String(s.htf).toUpperCase().includes("NEUT")) pts += 10;
       const rr = Math.abs(s.tp - s.entry) / Math.max(1, Math.abs(s.entry - s.sl));
       if (rr >= 1.8) pts += 20;
@@ -1067,6 +1117,7 @@
       const q1Issues = [];
       let q1Sum = 0;
       const tfBonus = tvInterval === "3" ? 4 : tvInterval === "240" ? 0 : -4;
+      if (!isTvPriceAligned()) q1Issues.push("TV price unaligned");
       if (tvInterval !== "3") q1Issues.push(`TV on ${tvInterval === "240" ? "4H" : "1D"} (-4)`);
 
       const q3Issues = [];
@@ -1077,10 +1128,10 @@
 
       for (const [key, s] of entries) {
         const tag = key.toUpperCase();
-        const isBuy = Number(s.tp) > Number(s.entry);
+        const { isBuy, supStrength } = resolveSessionDirection(s);
         const target = isBuy ? "BULL" : "BEAR";
 
-        const trigOk = String(s.trigger3m || "").toUpperCase().includes(target);
+        const trigOk = String(s.trigger3m || "").toUpperCase().includes(target) || (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD);
         if (!trigOk) q1Issues.push(`${tag}: 3m mismatch`);
         q1Sum += Math.max(0, Math.min(100, (trigOk ? 92 : 65) + tfBonus));
 
@@ -1091,7 +1142,7 @@
         let pts = 0;
         if (trigOk) pts += 40; else q4Issues.push(`${tag}: 3m -40`);
         if (String(s.sweep).toUpperCase().includes(target)) pts += 25; else q4Issues.push(`${tag}: sweep -25`);
-        if (String(s.htf).toUpperCase().includes(target)) pts += 15;
+        if (String(s.htf).toUpperCase().includes(target) || (isBuy && supStrength >= STRONG_SUPPORT_THRESHOLD)) pts += 15;
         else if (String(s.htf).toUpperCase().includes("NEUT")) { pts += 10; q4Issues.push(`${tag}: HTF -5`); }
         else q4Issues.push(`${tag}: HTF -15`);
         const rr = Math.abs(s.tp - s.entry) / Math.max(1, Math.abs(s.entry - s.sl));
@@ -1146,7 +1197,7 @@
         { tag: "QUAD 01", name: "3m TA Trigger", score: qData.q1, issues: qData.q1Issues, note: `TV ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} • ${liveCount} Live`, color: "#38bdf8", glow: "rgba(56,189,248,0.28)", detail: `Synced to TradingView ${tvInterval === "3" ? "3M" : tvInterval === "240" ? "4H" : "1D"} context across Tokyo, London, and US sessions.` },
         { tag: "QUAD 02", name: "Wick S/R Anchor", score: qData.q2, issues: qData.q2Issues, note: "1D → 4H → 3m Wicks", color: "#10b981", glow: "rgba(16,185,129,0.28)", detail: qData.q2Summary },
         { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: qData.q3, issues: qData.q3Issues, note: "Approval Status", color: "#a78bfa", glow: "rgba(167,139,250,0.28)", detail: `Approved by ${data.approvedBy || "Lead 05 - Risk"} with ±30 wick-anchored SL buffers.` },
-        { tag: "QUAD 04", name: "Overall Confluence", score: qData.q4, issues: qData.q4Issues, note: "Mean Session Score", color: "#34d399", glow: "rgba(52,211,153,0.28)", detail: "Composite intraday short-bias readiness across all three sessions." }
+        { tag: "QUAD 04", name: "Overall Confluence", score: qData.q4, issues: qData.q4Issues, note: "Mean Session Score", color: "#34d399", glow: "rgba(52,211,153,0.28)", detail: "Composite intraday readiness including strong-support counter-trend BUY setups." }
       ];
 
       document.getElementById("quadGrid").innerHTML = orbs.map((q, idx) => {
@@ -1222,8 +1273,7 @@
         const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 24));
         const bufVal   = Number(snap?.slBufferPts ?? s.slBufferPts ?? 30);
 
-        const isBuy = tpVal > entryVal;
-        const dir = isBuy ? "BUY" : "SELL";
+        const { isBuy, dir, counterTrend, supStrength } = resolveSessionDirection({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
         const cls = isBuy ? "buy" : "sell";
         const riskPts = +Math.abs(entryVal - slVal).toFixed(1);
         const rewPts  = +Math.abs(tpVal - entryVal).toFixed(1);
@@ -1231,11 +1281,15 @@
         const score = scoreSession({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
         const selected = activeCalcKey === key ? "selected-calc" : "";
         const sessionForSvg = { ...s, zoneLow, zoneHigh };
-        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, entryVal, slVal, tpVal, hiVal, loVal, sessionForSvg, state);
+        const candleSvg = buildCandleSvgMarkup(key, m.name, dir, entryVal, slVal, tpVal, hiVal, loVal, sessionForSvg, state, isBuy, counterTrend);
 
         const statusBadge = isLive
           ? '<span class="live-tag">LIVE</span>'
           : (isFrozen ? '<span class="frozen-tag">FROZEN</span>' : '');
+
+        const modeNote = counterTrend
+          ? `STRONG SUP (${supStrength}%) • BUY OVERRIDE`
+          : (isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "3m TA PRIORITY"));
 
         return `
           <article class="s-card pop-3d ${cls} ${isLive ? "active-session" : ""} ${isFrozen ? "frozen-session" : ""} ${selected}" data-session="${key}">
@@ -1249,19 +1303,19 @@
 
             <div class="mode-strip">
               <span>${s.mode || "INTRADAY_3M"}</span>
-              <span>${isFrozen ? "SESSION CLOSED • LOCKED" : (s.timeframe || "3m TA PRIORITY")}</span>
+              <span>${modeNote}</span>
             </div>
 
             <div class="snip-box" data-key="${key}" onclick="openSnipModalFromBox(this, '${m.name} — ${dir} CANDLE S/R SNIP')">
               ${candleSvg}
-              <span class="snip-caption">${isFrozen ? "FROZEN • ZOOM" : "CANDLE S/R • ZOOM"}</span>
+              <span class="snip-caption">${isFrozen ? "FROZEN • ZOOM" : (isTvPriceAligned() ? "CANDLE S/R • ZOOM" : "HIDDEN • ZOOM")}</span>
             </div>
 
             <div class="confluence-row">
               <div class="mini"><div class="k">3m TA</div><div class="v ${biasCls(s.trigger3m)}">${s.trigger3m}</div></div>
               <div class="mini"><div class="k">Sweep</div><div class="v ${biasCls(s.sweep)}">${s.sweep}</div></div>
               <div class="mini"><div class="k">HTF</div><div class="v ${biasCls(s.htf)}">${s.htf}</div></div>
-              <div class="mini"><div class="k">Quad</div><div class="v" style="color:var(--cyan)">${score}%</div></div>
+              <div class="mini"><div class="k">SUP</div><div class="v" style="color:${supStrength >= STRONG_SUPPORT_THRESHOLD ? "var(--emerald)" : "var(--cyan)"}">${supStrength}%</div></div>
             </div>
 
             <div class="levels">
@@ -1270,11 +1324,11 @@
                 <div class="v">${entryVal.toLocaleString()}</div>
               </div>
               <div class="lvl">
-                <div class="k"><span>R:R</span><span>INTRADAY</span></div>
+                <div class="k"><span>R:R</span><span>${counterTrend ? "SUP BUY" : "INTRADAY"}</span></div>
                 <div class="v" style="color:var(--cyan)">1 : ${rr}</div>
               </div>
               <div class="lvl" onclick="copyVal('${m.name} SL', ${slVal})">
-                <div class="k"><span>SL (Wick+${bufVal})</span><span>COPY</span></div>
+                <div class="k"><span>SL (${isBuy ? "LowWick-" : "Wick+"}${bufVal})</span><span>COPY</span></div>
                 <div class="v" style="color:var(--rose)">${slVal.toLocaleString()}</div>
               </div>
               <div class="lvl" onclick="copyVal('${m.name} TP', ${tpVal})">
@@ -1284,7 +1338,7 @@
             </div>
 
             <div class="s-foot">
-              <span>RES: ${zoneLow.toFixed(0)}–${zoneHigh.toFixed(0)}</span>
+              <span>${isBuy ? "SUP" : "RES"}: ${zoneLow.toFixed(0)}–${zoneHigh.toFixed(0)}</span>
               <button class="btn-sync-sl" onclick="selectSessionForCalc('${key}', ${Math.round(riskPts)}, '${m.name}')">SYNC ${Math.round(riskPts)}PT SL</button>
             </div>
           </article>
@@ -1306,18 +1360,14 @@
           ingestPrice(feedPx, data.updatedAt || "JSON_FEED", { reanchor: true, notify: false, external: true });
         } else {
           anchorIfDrifted(data, livePriceState.price, 120, true);
-          renderQuad(data);
-          renderSessions(data);
+          refreshAlignmentUi();
         }
 
-        dot.className = "dot";
-        text.textContent = "FEED SYNCED";
+        dot.className = isTvPriceAligned() ? "dot" : "dot warn";
+        text.textContent = isTvPriceAligned() ? "TV ALIGNED" : "FEED STALE";
       } catch {
-        dot.className = "dot warn";
-        text.textContent = (Date.now() - lastExternalTickMs < 8000) ? "BRIDGE SYNC" : "SIM / WAITING";
         if (!latestFeedData) latestFeedData = FALLBACK;
-        renderQuad(latestFeedData);
-        renderSessions(latestFeedData);
+        refreshAlignmentUi();
       }
     }
 
@@ -1329,7 +1379,7 @@
     connectOptionalStream();
     loadFeed();
     setInterval(loadFeed, 2000);
-    setInterval(tickFallbackMotion, 1600);
+    setInterval(refreshAlignmentUi, 1500);
   </script>
 </body>
 </html>
