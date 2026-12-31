@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.2 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.3 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -357,8 +357,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.2</h1>
-          <div class="sub">3D Orbital HUD // Session Freeze + Focused ENTRY-TP-SL Engine</div>
+          <h1>US30-QUANT v4.3</h1>
+          <div class="sub">3D Orbital HUD // Strict PHT Freeze + Focused ENTRY-TP-SL Engine</div>
         </div>
       </div>
 
@@ -434,7 +434,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.2 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.3 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -483,18 +483,26 @@
 
     function getPhtHour() {
       const now = new Date();
-      return ((now.getUTCHours() + 8) % 24) + now.getUTCMinutes() / 60;
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Manila",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+      const hh = Number(parts.find(p => p.type === "hour")?.value ?? 0);
+      const mm = Number(parts.find(p => p.type === "minute")?.value ?? 0);
+      return hh + mm / 60;
     }
 
-    // Returns "LIVE" | "CLOSED" | "UPCOMING" in PHT
     function getSessionState(key) {
       const m = SESSION_META[key];
+      if (!m) return "CLOSED";
       const h = getPhtHour();
+
       if (m.start < m.end) {
         if (h >= m.start && h < m.end) return "LIVE";
         return h >= m.end ? "CLOSED" : "UPCOMING";
       }
-      // Overnight session (e.g., US 21:30 -> 06:00 PHT)
       if (h >= m.start || h < m.end) return "LIVE";
       return "CLOSED";
     }
@@ -557,10 +565,14 @@
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Locks point risk limits and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
 
-    function captureFreezeSnapshot(key, s) {
-      if (livePriceState.frozenSnapshots[key]) return;
+    function captureFreezeSnapshot(key, s, force = false) {
+      if (!force && livePriceState.frozenSnapshots[key]) return;
+      const baseSeries = (livePriceState.barSeries[key] && livePriceState.barSeries[key].length)
+        ? livePriceState.barSeries[key]
+        : Array.from({ length: 12 }, (_, i) => +(Number(s.entry || livePriceState.price) + (i - 11) * 4).toFixed(1));
+
       livePriceState.frozenSnapshots[key] = {
-        series: [...(livePriceState.barSeries[key] || [])],
+        series: [...baseSeries],
         entry: s.entry,
         sl: s.sl,
         tp: s.tp,
@@ -585,7 +597,6 @@
 
         const state = getSessionState(key);
         if (state === "CLOSED") {
-          // Ensure closed sessions stay locked to their last frozen snapshot
           const snap = livePriceState.frozenSnapshots[key];
           if (snap && s.entry != null) {
             Object.assign(s, {
@@ -632,7 +643,7 @@
         );
 
         if (state === "CLOSED") {
-          captureFreezeSnapshot(key, s);
+          captureFreezeSnapshot(key, s, false);
         }
       });
     }
@@ -804,8 +815,15 @@
     function tickLivePrices() {
       const data = latestFeedData || FALLBACK;
       const sessions = data.sessions || {};
-      const anyLive = ["tokyo", "london", "us"].some((k) => getSessionState(k) === "LIVE");
 
+      ["tokyo", "london", "us"].forEach((key) => {
+        const s = sessions[key];
+        if (s && getSessionState(key) === "CLOSED") {
+          captureFreezeSnapshot(key, s, false);
+        }
+      });
+
+      const anyLive = ["tokyo", "london", "us"].some((k) => getSessionState(k) === "LIVE");
       if (anyLive) {
         livePriceState.prevPrice = livePriceState.price;
         const drift = (Math.random() - 0.51) * 26;
@@ -817,12 +835,7 @@
 
       ["tokyo", "london", "us"].forEach((key) => {
         const s = sessions[key];
-        if (!s) return;
-        const state = getSessionState(key);
-        if (state === "CLOSED") {
-          captureFreezeSnapshot(key, s);
-          return; // Frozen: do not append or mutate candles
-        }
+        if (!s || getSessionState(key) !== "LIVE") return;
         const series = livePriceState.barSeries[key];
         const nextClose = Number((livePriceState.price + (Math.random() - 0.5) * 28).toFixed(1));
         if (Math.random() < 0.24) {
@@ -1061,6 +1074,8 @@
         const state = getSessionState(key);
         const isLive = state === "LIVE";
         const isFrozen = state === "CLOSED";
+        if (isFrozen) captureFreezeSnapshot(key, s, false);
+
         const snap = isFrozen ? livePriceState.frozenSnapshots[key] : null;
         const entryVal = Number(snap?.entry ?? s.entry);
         const slVal    = Number(snap?.sl ?? s.sl);
