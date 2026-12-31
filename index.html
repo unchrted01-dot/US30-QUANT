@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.4 // Live TradingView + Intraday AI Quad</title>
+  <title>US30-QUANT v3.5 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #02040a;
-      --panel: rgba(10, 16, 30, 0.84);
-      --panel-2: rgba(15, 24, 44, 0.94);
-      --border: rgba(56, 189, 248, 0.18);
-      --border-hi: rgba(56, 189, 248, 0.5);
+      --panel: rgba(11, 19, 36, 0.88);
+      --panel-2: rgba(17, 29, 54, 0.96);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-hi: rgba(56, 189, 248, 0.65);
       --cyan: #38bdf8;
       --emerald: #10b981;
       --rose: #f43f5e;
@@ -29,19 +29,46 @@
 
     body {
       background:
-        radial-gradient(circle at 12% -5%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09), transparent 34%),
-        linear-gradient(180deg, #02040a 0%, #050a14 100%);
+        radial-gradient(circle at 14% -8%, rgba(56, 189, 248, 0.2), transparent 40%),
+        radial-gradient(circle at 86% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 110%, rgba(14, 165, 233, 0.12), transparent 50%),
+        linear-gradient(180deg, #02040a 0%, #050b17 55%, #02050c 100%);
       color: var(--text);
       font-family: var(--sans);
       min-height: 100vh;
       padding: 14px;
       line-height: 1.4;
       letter-spacing: 0.02em;
+      perspective: 1200px;
     }
 
-    .wrap { max-width: 1360px; margin: 0 auto; }
+    .wrap { max-width: 1360px; margin: 0 auto; transform-style: preserve-3d; }
 
+    /* 3D Popping Surface Base */
+    .pop-3d {
+      position: relative;
+      background: linear-gradient(160deg, rgba(18, 30, 56, 0.92), rgba(7, 13, 25, 0.94));
+      border: 1px solid var(--border);
+      border-top-color: rgba(125, 211, 252, 0.42);
+      box-shadow:
+        0 18px 38px rgba(0, 0, 0, 0.62),
+        0 4px 0 rgba(3, 8, 18, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .pop-3d:hover {
+      transform: translateY(-5px) translateZ(16px);
+      border-color: var(--border-hi);
+      box-shadow:
+        0 26px 52px rgba(0, 0, 0, 0.75),
+        0 0 28px rgba(56, 189, 248, 0.2),
+        0 6px 0 rgba(2, 6, 15, 0.98),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Header HUD */
     .hud-header {
       display: flex;
       flex-wrap: wrap;
@@ -49,32 +76,32 @@
       align-items: center;
       gap: 14px;
       padding: 16px 20px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       backdrop-filter: blur(14px);
       margin-bottom: 18px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
 
     .hex-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(16,185,129,0.22));
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 55%),
+        linear-gradient(135deg, rgba(56,189,248,0.34), rgba(16,185,129,0.28));
       border: 1px solid var(--border-hi);
       display: grid;
       place-items: center;
       font-family: var(--display);
-      font-weight: 800;
+      font-weight: 900;
       font-size: 12px;
-      color: var(--cyan);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3), inset 0 1px 1px rgba(255,255,255,0.45);
+      transform: translateZ(14px);
     }
 
-    .brand h1 { font-family: var(--display); font-size: 1.08rem; letter-spacing: 0.14em; font-weight: 800; color: #f8fafc; }
+    .brand h1 { font-family: var(--display); font-size: 1.1rem; letter-spacing: 0.14em; font-weight: 800; color: #f8fafc; text-shadow: 0 2px 12px rgba(56, 189, 248, 0.35); }
     .brand .sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); letter-spacing: 0.06em; }
 
     .hud-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -83,36 +110,38 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-family: var(--mono);
       font-size: 0.75rem;
-      background: rgba(2, 6, 23, 0.88);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
       border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
       color: var(--text);
     }
 
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.8s infinite; }
-    .dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); animation: pulse 1.8s infinite; }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
     .btn-sync {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: var(--cyan);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(2, 132, 199, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
       font-family: var(--display);
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.1em;
-      padding: 7px 13px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: 9px;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255,255,255,0.28);
     }
-    .btn-sync:active { transform: scale(0.97); }
+    .btn-sync:active { transform: translateY(2px) scale(0.97); }
 
     .sec-title {
       display: flex;
@@ -120,21 +149,15 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      margin: 22px 0 12px;
+      margin: 24px 0 12px;
       padding-bottom: 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     }
-    .sec-title h2 { font-family: var(--display); font-size: 0.78rem; letter-spacing: 0.16em; color: var(--cyan); text-transform: uppercase; }
+    .sec-title h2 { font-family: var(--display); font-size: 0.78rem; letter-spacing: 0.16em; color: var(--cyan); text-transform: uppercase; text-shadow: 0 0 12px rgba(56, 189, 248, 0.28); }
     .sec-title span { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
 
     /* TradingView Live Chart Panel */
-    .tv-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      overflow: hidden;
-    }
+    .tv-panel { border-radius: 16px; padding: 13px; overflow: hidden; }
     .tv-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -148,52 +171,154 @@
     }
     .tf-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .tf-btn {
-      background: rgba(2, 6, 23, 0.88);
+      background: rgba(2, 6, 23, 0.9);
       border: 1px solid var(--border);
       color: var(--text);
       font-family: var(--display);
       font-size: 0.64rem;
       letter-spacing: 0.1em;
       padding: 5px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     }
     .tf-btn.active {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.24);
       border-color: var(--cyan);
-      color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
     }
     #tvContainer {
       width: 100%;
-      height: 400px;
-      border-radius: 10px;
+      height: 390px;
+      border-radius: 12px;
       overflow: hidden;
       background: #03060d;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: inset 0 2px 24px rgba(0, 0, 0, 0.85);
     }
 
-    .quad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .quad-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .quad-card .q-tag { font-family: var(--display); font-size: 0.66rem; color: var(--cyan); letter-spacing: 0.14em; }
-    .quad-card .q-name { font-size: 1.02rem; font-weight: 700; margin: 3px 0 6px; }
-    .quad-bar { height: 6px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; margin: 8px 0 6px; }
-    .quad-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.35s ease; }
-    .quad-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+    /* Interactive 3D Quad Circles */
+    .quad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
 
-    .sessions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .s-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+    .quad-orb-card {
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .quad-orb-card.selected-orb {
+      border-color: var(--emerald);
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.72),
+        0 0 32px rgba(16, 185, 129, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .orb-stage {
+      width: 128px;
+      height: 128px;
       position: relative;
-      overflow: hidden;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      display: grid;
+      place-items: center;
+      margin: 8px 0 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out;
     }
-    .s-card.active-session { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56, 189, 248, 0.14); }
-    .s-card.selected-calc { outline: 1px solid rgba(16, 185, 129, 0.65); }
-    .s-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--cyan); }
-    .s-card.buy::before { background: var(--emerald); }
-    .s-card.sell::before { background: var(--rose); }
+
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      animation: orbitSpin 12s linear infinite;
+      pointer-events: none;
+    }
+
+    .orb-ring.inner {
+      inset: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      animation: orbitSpinRev 8s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotateZ(0deg) rotateX(22deg); }
+      to { transform: rotateZ(360deg) rotateX(22deg); }
+    }
+    @keyframes orbitSpinRev {
+      from { transform: rotateZ(360deg) rotateY(18deg); }
+      to { transform: rotateZ(0deg) rotateY(18deg); }
+    }
+
+    .orb-sphere {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.34), rgba(56, 189, 248, 0.16) 34%, rgba(4, 10, 22, 0.96) 76%);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.78),
+        0 0 24px rgba(56, 189, 248, 0.25),
+        inset 0 -10px 18px rgba(2, 6, 23, 0.9),
+        inset 0 4px 10px rgba(255, 255, 255, 0.25);
+      transform: translateZ(20px);
+    }
+
+    .orb-sphere svg {
+      position: absolute;
+      inset: -5px;
+      width: calc(100% + 10px);
+      height: calc(100% + 10px);
+      transform: rotate(-90deg);
+    }
+
+    .orb-val {
+      position: relative;
+      z-index: 2;
+      font-family: var(--display);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #f8fafc;
+      text-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
+    }
+
+    .orb-tag { font-family: var(--display); font-size: 0.64rem; color: var(--cyan); letter-spacing: 0.16em; }
+    .orb-name { font-size: 1.04rem; font-weight: 700; color: #f8fafc; }
+    .orb-note { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .orb-inspector {
+      margin-top: 12px;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .sessions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .s-card { border-radius: 16px; padding: 18px; overflow: hidden; }
+    .s-card.active-session { border-color: var(--cyan); box-shadow: 0 22px 46px rgba(0, 0, 0, 0.7), 0 0 28px rgba(56, 189, 248, 0.24); }
+    .s-card.selected-calc { outline: 2px solid rgba(16, 185, 129, 0.75); }
+    .s-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--cyan); }
+    .s-card.buy::before { background: linear-gradient(90deg, #059669, #34d399); }
+    .s-card.sell::before { background: linear-gradient(90deg, #e11d48, #fb7185); }
 
     .s-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
     .s-title { font-family: var(--display); font-size: 0.88rem; font-weight: 800; letter-spacing: 0.08em; }
@@ -208,32 +333,33 @@
       border-radius: 4px;
       font-family: var(--display);
       font-size: 0.58rem;
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.55);
       vertical-align: middle;
     }
 
-    .dir-badge { padding: 5px 10px; border-radius: 6px; font-family: var(--display); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
-    .dir-badge.buy { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.5); color: var(--emerald); }
-    .dir-badge.sell { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: var(--rose); }
+    .dir-badge { padding: 5px 10px; border-radius: 7px; font-family: var(--display); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
+    .dir-badge.buy { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.6); color: #6ee7b7; }
+    .dir-badge.sell { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.6); color: #fda4af; }
 
     .snip-box {
       position: relative;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(2, 6, 23, 0.95);
       margin-bottom: 12px;
       cursor: zoom-in;
+      box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.75);
     }
     .snip-box img { display: block; width: 100%; height: 156px; object-fit: cover; }
     .snip-caption {
       position: absolute;
       bottom: 6px;
       right: 8px;
-      background: rgba(2, 6, 23, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--text);
       font-family: var(--display);
       font-size: 0.56rem;
@@ -243,7 +369,7 @@
     }
 
     .confluence-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .mini { background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 8px; padding: 6px 4px; text-align: center; }
+    .mini { background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 9px; padding: 6px 4px; text-align: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
     .mini .k { font-family: var(--display); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
     .mini .v { font-family: var(--mono); font-size: 0.74rem; margin-top: 2px; }
     .bull { color: var(--emerald); }
@@ -251,8 +377,15 @@
     .neut { color: var(--amber); }
 
     .levels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .lvl { background: var(--panel-2); border: 1px solid rgba(56, 189, 248, 0.16); border-radius: 10px; padding: 9px 11px; cursor: pointer; }
-    .lvl:hover, .lvl:active { border-color: var(--cyan); }
+    .lvl {
+      background: linear-gradient(160deg, rgba(22, 37, 68, 0.95), rgba(10, 18, 34, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .lvl:hover, .lvl:active { border-color: var(--cyan); transform: translateY(-2px); }
     .lvl .k { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; }
     .lvl .v { font-family: var(--mono); font-size: 1.08rem; margin-top: 2px; }
 
@@ -262,29 +395,27 @@
       align-items: center;
       gap: 8px;
       padding-top: 9px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
       font-family: var(--mono);
       font-size: 0.72rem;
       color: var(--muted);
     }
 
     .btn-sync-sl {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
       font-family: var(--display);
       font-size: 0.58rem;
       letter-spacing: 0.1em;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
       cursor: pointer;
     }
-    .btn-sync-sl:hover { background: rgba(16, 185, 129, 0.24); }
+    .btn-sync-sl:hover { background: rgba(16, 185, 129, 0.3); }
 
     .calc-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px 18px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -292,25 +423,25 @@
       align-items: end;
     }
     .field label { display: block; font-family: var(--display); font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
-    .field input { width: 100%; background: rgba(2, 6, 23, 0.88); border: 1px solid var(--border); border-radius: 8px; color: #f8fafc; font-family: var(--mono); font-size: 1rem; padding: 8px 10px; outline: none; }
+    .field input { width: 100%; background: rgba(2, 6, 23, 0.92); border: 1px solid var(--border); border-radius: 9px; color: #f8fafc; font-family: var(--mono); font-size: 1rem; padding: 8px 10px; outline: none; }
     .field input:focus { border-color: var(--cyan); }
 
-    .calc-out { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 10px; padding: 9px 12px; font-family: var(--mono); }
-    .calc-out .lbl { font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.1em; color: var(--emerald); text-transform: uppercase; }
+    .calc-out { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 11px; padding: 9px 12px; font-family: var(--mono); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+    .calc-out .lbl { font-family: var(--display); font-size: 0.6rem; letter-spacing: 0.1em; color: #6ee7b7; text-transform: uppercase; }
     .calc-out .big { font-size: 1.18rem; color: #f8fafc; margin-top: 2px; }
 
-    .leads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
-    .lead-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 7px; }
+    .leads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
+    .lead-card { border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 7px; }
     .lead-card .lid { font-family: var(--display); font-size: 0.64rem; letter-spacing: 0.14em; color: var(--cyan); }
     .lead-card .ltitle { font-size: 1.02rem; font-weight: 700; }
     .lead-card .lsub { font-size: 0.84rem; color: #94a3b8; }
     .lead-card .ltask { font-size: 0.82rem; color: var(--muted); }
-    .lead-card .lstate { font-family: var(--mono); font-size: 0.72rem; color: var(--emerald); padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
+    .lead-card .lstate { font-family: var(--mono); font-size: 0.72rem; color: var(--emerald); padding-top: 6px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
 
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.9);
+      background: rgba(2, 6, 23, 0.92);
       display: none;
       align-items: center;
       justify-content: center;
@@ -323,11 +454,12 @@
       width: 100%;
       background: var(--panel-2);
       border: 1px solid var(--border-hi);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
     }
     .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: var(--display); font-size: 0.8rem; color: var(--cyan); }
-    .modal-inner img { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; background: #02040a; }
+    .modal-inner img { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 10px; background: #02040a; }
     .btn-close { background: transparent; border: 1px solid var(--border-hi); color: var(--text); font-family: var(--mono); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
 
     .toast {
@@ -349,17 +481,17 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    footer { margin-top: 26px; text-align: center; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); padding: 12px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
+    footer { margin-top: 26px; text-align: center; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); padding: 12px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="hud-header">
+    <header class="hud-header pop-3d">
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.4</h1>
-          <div class="sub">TradingView Live Feed // 1D/4H SHORT → 3m Execution + Candle S/R HUD</div>
+          <h1>US30-QUANT v3.5</h1>
+          <div class="sub">3D Orbital HUD // 1D/4H SHORT → 3m Execution + Candle S/R</div>
         </div>
       </div>
 
@@ -375,14 +507,14 @@
       <h2>// Live TradingView Chart</h2>
       <span>CAPITALCOM:US30 • Visual Reference (Levels from ./leads-feed.json)</span>
     </div>
-    <section class="tv-panel">
+    <section class="tv-panel pop-3d">
       <div class="tv-toolbar">
         <span>SYMBOL: <strong style="color:var(--cyan)">CAPITALCOM:US30</strong></span>
         <div class="tf-group">
           <button class="tf-btn active" data-tf="3" onclick="setTvInterval('3', this)">3M</button>
           <button class="tf-btn" data-tf="240" onclick="setTvInterval('240', this)">4H</button>
           <button class="tf-btn" data-tf="1D" onclick="setTvInterval('1D', this)">1D</button>
-          <a class="tf-btn" style="text-decoration:none;border-color:var(--emerald);color:var(--emerald);" href="https://www.tradingview.com/chart/l8fVp6Rb/" target="_blank" rel="noopener">OPEN MY INDICATORS ↗</a>
+          <a class="tf-btn" style="text-decoration:none;border-color:var(--emerald);color:#6ee7b7;" href="https://www.tradingview.com/chart/l8fVp6Rb/" target="_blank" rel="noopener">OPEN MY INDICATORS ↗</a>
         </div>
       </div>
       <div id="tvContainer"></div>
@@ -390,9 +522,13 @@
 
     <div class="sec-title">
       <h2>// AI Quad Confluence Engine</h2>
-      <span>Feed-Driven Intraday Alignment</span>
+      <span>Interactive 3D Orbital Spheres • Tilt &amp; Tap to Inspect</span>
     </div>
     <section class="quad-grid" id="quadGrid"></section>
+    <div class="orb-inspector pop-3d" id="orbInspector">
+      <span>ACTIVE ORB: <strong style="color:var(--cyan)" id="orbDetailTitle">QUAD 01 — 3m TA Trigger</strong></span>
+      <span id="orbDetailBody">Hover or tap any 3D circle to inspect live session alignment and risk posture.</span>
+    </div>
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
@@ -404,7 +540,7 @@
       <h2>// MT5 Position Size Calculator</h2>
       <span id="calcSessionLabel">US30 Point Value = $1.00 / 1.00 lot (adjust per broker)</span>
     </div>
-    <section class="calc-panel">
+    <section class="calc-panel pop-3d">
       <div class="field">
         <label>Account Balance ($)</label>
         <input type="number" id="accBal" value="20000" min="100" step="100" oninput="calcRisk()" />
@@ -430,7 +566,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.4 • TradingView Embed + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v3.5 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -450,6 +586,8 @@
   <script>
     const TV_SYMBOL = "CAPITALCOM:US30";
     let tvInterval = "3";
+    let selectedOrbIndex = 0;
+    let latestFeedData = null;
 
     function mountTradingView(interval) {
       const target = document.getElementById("tvContainer");
@@ -485,48 +623,9 @@
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo: {
-          mode: "INTRADAY_3M",
-          timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)",
-          htf: "BEARISH",
-          sweep: "BEARISH",
-          trigger3m: "BEARISH",
-          wickHigh: 50600,
-          wickLow: 49600,
-          entry: 49940,
-          sl: 50040,
-          tp: 49760,
-          status: "APPROVED",
-          snip: "./snips/tokyo-3m.png"
-        },
-        london: {
-          mode: "INTRADAY_3M",
-          timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)",
-          htf: "BEARISH",
-          sweep: "BEARISH",
-          trigger3m: "BEARISH",
-          wickHigh: 50585,
-          wickLow: 49600,
-          entry: 49210,
-          sl: 49350,
-          tp: 48930,
-          status: "APPROVED",
-          snip: "./snips/london-3m.png"
-        },
-        us: {
-          mode: "INTRADAY_3M",
-          timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion",
-          htf: "BEARISH",
-          sweep: "BEARISH",
-          trigger3m: "BEARISH",
-          wickHigh: 50600,
-          wickLow: 49600,
-          entry: 50120,
-          sl: 50540,
-          tp: 49360,
-          status: "APPROVED",
-          snip: "./snips/us-3m.png"
-        }
+        tokyo: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, entry: 49940, sl: 50040, tp: 49760, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
+        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50585, wickLow: 49600, entry: 49210, sl: 49350, tp: 48930, status: "APPROVED", snip: "./snips/london-3m.png" },
+        us: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, entry: 50120, sl: 50540, tp: 49360, status: "APPROVED", snip: "./snips/us-3m.png" }
       }
     };
 
@@ -551,59 +650,22 @@
       const scale = (SESSION_META[key] && SESSION_META[key].volScale) || 1;
       const seedBase = key === "tokyo" ? 11 : key === "london" ? 29 : 47;
       const rawBars = isBuy
-        ? [
-            [0.34, 0.25, 0.42, 0.22], [0.40, 0.31, 0.45, 0.29], [0.46, 0.36, 0.50, 0.34],
-            [0.52, 0.44, 0.56, 0.41], [0.58, 0.65, 0.68, 0.55], [0.64, 0.72, 0.75, 0.62],
-            [0.62, 0.54, 0.67, 0.50], [0.54, 0.46, 0.58, 0.43], [0.46, 0.37, 0.49, 0.34],
-            [0.38, 0.27, 0.41, 0.24], [0.29, 0.20, 0.33, 0.18], [0.22, 0.30, 0.35, 0.20]
-          ]
-        : [
-            [0.62, 0.53, 0.66, 0.49], [0.53, 0.42, 0.57, 0.39], [0.43, 0.33, 0.47, 0.30],
-            [0.34, 0.46, 0.51, 0.32], [0.46, 0.31, 0.49, 0.28], [0.32, 0.42, 0.46, 0.29],
-            [0.41, 0.52, 0.57, 0.39], [0.51, 0.61, 0.65, 0.49], [0.60, 0.71, 0.75, 0.58],
-            [0.68, 0.77, 0.81, 0.66], [0.76, 0.84, 0.88, 0.74], [0.83, 0.89, 0.92, 0.80]
-          ];
-
-      const chartTop = 44;
-      const chartBot = 204;
-      const span = chartBot - chartTop;
-      const r1Y = isBuy ? 58 : 66;
-      const s1Y = isBuy ? 186 : 182;
-      const entryY = isBuy ? 156 : 98;
-      const slY = isBuy ? 196 : 56;
-      const tpY = isBuy ? 74 : 188;
-
+        ? [[0.34, 0.25, 0.42, 0.22], [0.40, 0.31, 0.45, 0.29], [0.46, 0.36, 0.50, 0.34], [0.52, 0.44, 0.56, 0.41], [0.58, 0.65, 0.68, 0.55], [0.64, 0.72, 0.75, 0.62], [0.62, 0.54, 0.67, 0.50], [0.54, 0.46, 0.58, 0.43], [0.46, 0.37, 0.49, 0.34], [0.38, 0.27, 0.41, 0.24], [0.29, 0.20, 0.33, 0.18], [0.22, 0.30, 0.35, 0.20]]
+        : [[0.62, 0.53, 0.66, 0.49], [0.53, 0.42, 0.57, 0.39], [0.43, 0.33, 0.47, 0.30], [0.34, 0.46, 0.51, 0.32], [0.46, 0.31, 0.49, 0.28], [0.32, 0.42, 0.46, 0.29], [0.41, 0.52, 0.57, 0.39], [0.51, 0.61, 0.65, 0.49], [0.60, 0.71, 0.75, 0.58], [0.68, 0.77, 0.81, 0.66], [0.76, 0.84, 0.88, 0.74], [0.83, 0.89, 0.92, 0.80]];
+      const chartTop = 44, chartBot = 204, span = chartBot - chartTop;
+      const r1Y = isBuy ? 58 : 66, s1Y = isBuy ? 186 : 182;
+      const entryY = isBuy ? 156 : 98, slY = isBuy ? 196 : 56, tpY = isBuy ? 74 : 188;
       const candles = rawBars.map((b, i) => {
         const jitter = (((i * seedBase) % 7) - 3) * 1.4 * scale;
         const o = Math.max(chartTop + 6, Math.min(chartBot - 6, chartTop + b[0] * span + jitter));
         const c = Math.max(chartTop + 6, Math.min(chartBot - 6, chartTop + b[1] * span + jitter));
         const h = Math.max(chartTop, Math.min(o, c) - (6 + ((i * 3) % 9) * scale));
         const l = Math.min(chartBot, Math.max(o, c) + (6 + ((i * 5) % 10) * scale));
-        const bull = c < o;
-        const col = bull ? "#10b981" : "#f43f5e";
+        const col = c < o ? "#10b981" : "#f43f5e";
         const x = 44 + i * 47;
-        const bodyTop = Math.min(o, c);
-        const bodyH = Math.max(4, Math.abs(c - o));
-        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="1.8"/>
-                <rect x="${x}" y="${bodyTop.toFixed(1)}" width="14" height="${bodyH.toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="0.9"/>`;
+        return `<line x1="${x + 7}" y1="${h.toFixed(1)}" x2="${x + 7}" y2="${l.toFixed(1)}" stroke="${col}" stroke-width="1.8"/><rect x="${x}" y="${Math.min(o, c).toFixed(1)}" width="14" height="${Math.max(4, Math.abs(c - o)).toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="0.9"/>`;
       }).join("");
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="248" viewBox="0 0 640 248">
-        <defs><linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#060d1c"/><stop offset="100%" stop-color="#03060d"/></linearGradient></defs>
-        <rect width="640" height="248" fill="url(#bgGrad)"/>
-        <path d="M24 44 H616 M24 96 H616 M24 148 H616 M24 204 H616" stroke="#1e293b" stroke-opacity="0.65" stroke-dasharray="3 4"/>
-        <rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="0.8"/>
-        <text x="32" y="${r1Y - 1}" fill="#fda4af" font-family="monospace" font-size="10.5">R1 FRESH RESISTANCE (${Number(wickHigh).toLocaleString()})</text>
-        <rect x="24" y="${s1Y - 14}" width="592" height="28" fill="#10b981" fill-opacity="0.13" stroke="#10b981" stroke-opacity="0.45" stroke-width="0.8"/>
-        <text x="32" y="${s1Y + 9}" fill="#6ee7b7" font-family="monospace" font-size="10.5">S1 FRESH SUPPORT (${Number(wickLow).toLocaleString()})</text>
-        <line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="6 4"/>
-        <line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="3 3"/>
-        <line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 3"/>
-        ${candles}
-        <text x="24" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">${label} • ${dir} 3M CANDLE S/R</text>
-        <text x="616" y="22" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">E:${entry} SL:${sl} TP:${tp}</text>
-        <text x="24" y="238" fill="#64748b" font-family="monospace" font-size="10">SCHEMATIC PREVIEW • ADD ${key}-3m.png TO ./snips/ FOR LIVE CAPTURE</text>
-      </svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="248" viewBox="0 0 640 248"><defs><linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#060d1c"/><stop offset="100%" stop-color="#03060d"/></linearGradient></defs><rect width="640" height="248" fill="url(#bgGrad)"/><path d="M24 44 H616 M24 96 H616 M24 148 H616 M24 204 H616" stroke="#1e293b" stroke-opacity="0.65" stroke-dasharray="3 4"/><rect x="24" y="${r1Y - 14}" width="592" height="28" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="0.8"/><text x="32" y="${r1Y - 1}" fill="#fda4af" font-family="monospace" font-size="10.5">R1 FRESH RESISTANCE (${Number(wickHigh).toLocaleString()})</text><rect x="24" y="${s1Y - 14}" width="592" height="28" fill="#10b981" fill-opacity="0.13" stroke="#10b981" fill-opacity="0.13" stroke="#10b981" stroke-opacity="0.45" stroke-width="0.8"/><text x="32" y="${s1Y + 9}" fill="#6ee7b7" font-family="monospace" font-size="10.5">S1 FRESH SUPPORT (${Number(wickLow).toLocaleString()})</text><line x1="24" y1="${entryY}" x2="616" y2="${entryY}" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="6 4"/><line x1="24" y1="${slY}" x2="616" y2="${slY}" stroke="#f43f5e" stroke-width="1.1" stroke-dasharray="3 3"/><line x1="24" y1="${tpY}" x2="616" y2="${tpY}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 3"/>${candles}<text x="24" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">${label} • ${dir} 3M CANDLE S/R</text><text x="616" y="22" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10.5">E:${entry} SL:${sl} TP:${tp}</text></svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
@@ -694,27 +756,72 @@
       return { q1, q2, q3, q4 };
     }
 
+    function selectOrb(index, orbs) {
+      selectedOrbIndex = index;
+      const orb = orbs[index];
+      if (!orb) return;
+      document.querySelectorAll(".quad-orb-card").forEach((el, i) => el.classList.toggle("selected-orb", i === index));
+      document.getElementById("orbDetailTitle").textContent = `${orb.tag} — ${orb.name} (${orb.score}%)`;
+      document.getElementById("orbDetailBody").textContent = orb.detail;
+    }
+
+    function bindOrbTilt() {
+      document.querySelectorAll(".quad-orb-card").forEach((card) => {
+        const stage = card.querySelector(".orb-stage");
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -28;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 28;
+          stage.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateZ(18px)`;
+        });
+        card.addEventListener("pointerleave", () => {
+          stage.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+        });
+      });
+    }
+
     function renderQuad(data) {
+      latestFeedData = data;
       const { q1, q2, q3, q4 } = computeQuadFromFeed(data);
-      const quads = [
-        { tag: "QUAD 01", name: "3m TA Trigger (Priority)", score: q1, note: "Intraday Execution" },
-        { tag: "QUAD 02", name: "Wick S/R Anchor", score: q2, note: "D1 / H4 Reference" },
-        { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: q3, note: "Approval Status" },
-        { tag: "QUAD 04", name: "Overall Confluence", score: q4, note: "Mean Session Score" }
+      const r = 46;
+      const circ = 2 * Math.PI * r;
+      const orbs = [
+        { tag: "QUAD 01", name: "3m TA Trigger", score: q1, note: "Intraday Execution", color: "#38bdf8", detail: "3m bearish structure/sweep alignment across Tokyo, London, and US sessions." },
+        { tag: "QUAD 02", name: "Wick S/R Anchor", score: q2, note: "D1 / H4 Reference", color: "#10b981", detail: "Fresh resistance and support bands validated from multi-timeframe wicks." },
+        { tag: "QUAD 03", name: "Lead 05 Risk Gate", score: q3, note: "Approval Status", color: "#a78bfa", detail: `Approved by ${data.approvedBy || "Lead 05 - Risk"} with proportional SL/TP gates.` },
+        { tag: "QUAD 04", name: "Overall Confluence", score: q4, note: "Mean Session Score", color: "#34d399", detail: "Composite intraday short-bias readiness across all three sessions." }
       ];
-      document.getElementById("quadGrid").innerHTML = quads.map(q => `
-        <div class="quad-card">
-          <div class="q-tag">${q.tag}</div>
-          <div class="q-name">${q.name}</div>
-          <div class="quad-bar"><div class="quad-fill" style="width:${q.score}%"></div></div>
-          <div class="quad-meta"><span>${q.note}</span><strong style="color:var(--emerald)">${q.score}%</strong></div>
-        </div>
-      `).join("");
+
+      document.getElementById("quadGrid").innerHTML = orbs.map((q, idx) => {
+        const dashOffset = circ * (1 - Math.max(0, Math.min(100, q.score)) / 100);
+        return `
+          <article class="quad-orb-card pop-3d ${selectedOrbIndex === idx ? "selected-orb" : ""}" onclick="selectOrb(${idx}, window.__QUAD_ORBS)">
+            <div class="orb-tag">${q.tag}</div>
+            <div class="orb-stage">
+              <div class="orb-ring"></div>
+              <div class="orb-ring inner"></div>
+              <div class="orb-sphere">
+                <svg viewBox="0 0 112 112">
+                  <circle cx="56" cy="56" r="${r}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6" />
+                  <circle cx="56" cy="56" r="${r}" fill="none" stroke="${q.color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+                </svg>
+                <span class="orb-val">${q.score}%</span>
+              </div>
+            </div>
+            <div class="orb-name">${q.name}</div>
+            <div class="orb-note">${q.note}</div>
+          </article>
+        `;
+      }).join("");
+
+      window.__QUAD_ORBS = orbs;
+      bindOrbTilt();
+      selectOrb(selectedOrbIndex, orbs);
     }
 
     function renderLeads() {
       document.getElementById("leadsGrid").innerHTML = LEADS.map(l => `
-        <article class="lead-card">
+        <article class="lead-card pop-3d">
           <div class="lid">${l.id}</div>
           <div class="ltitle">${l.title}</div>
           <div class="lsub">Sub: ${l.sub}</div>
@@ -743,7 +850,7 @@
         const snipSrc = s.snip || fallbackImg;
 
         return `
-          <article class="s-card ${cls} ${live ? "active-session" : ""} ${selected}" data-session="${key}">
+          <article class="s-card pop-3d ${cls} ${live ? "active-session" : ""} ${selected}" data-session="${key}">
             <div class="s-head">
               <div>
                 <div class="s-title">${m.name}${live ? '<span class="live-tag">LIVE</span>' : ''}</div>
