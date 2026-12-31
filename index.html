@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.5 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.6 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -304,7 +304,6 @@
 
     .snip-box { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.28); background: #040914; margin-bottom: 12px; cursor: zoom-in; min-height: 162px; }
     .snip-svg { display: block; width: 100%; height: 162px; }
-    .snip-img { display: block; width: 100%; height: 162px; object-fit: cover; }
     .snip-caption { position: absolute; bottom: 6px; right: 8px; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--text); font-family: var(--display); font-size: 0.56rem; letter-spacing: 0.1em; padding: 3px 7px; border-radius: 5px; }
 
     .confluence-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -357,8 +356,8 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.5</h1>
-          <div class="sub">3D Orbital HUD // Wick-Anchored SL (±30 Buffer) + Fresh Resistance</div>
+          <h1>US30-QUANT v4.6</h1>
+          <div class="sub">3D Orbital HUD // Fixed OHLC Bars + Rounded SL + PHT Freeze</div>
         </div>
       </div>
 
@@ -434,7 +433,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.5 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.6 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -470,14 +469,26 @@
       us:     { name: "NEW YORK / US",  hours: "21:30 – 06:00 PHT", start: 21.5, end: 6,  volScale: 1.25 }
     };
 
+    function makeSeedSeries(center, isBull, scale = 1) {
+      const out = [];
+      let cur = center + (isBull ? -48 * scale : 48 * scale);
+      for (let i = 0; i < 12; i++) {
+        const wave = Math.sin(i * 0.9) * 18 * scale;
+        const step = (isBull ? 5.5 : -5.5) * scale + wave * 0.25;
+        cur = +(cur + step).toFixed(1);
+        out.push(cur);
+      }
+      return out;
+    }
+
     const livePriceState = {
       price: 49774.9,
       prevPrice: 49774.9,
       frozenSnapshots: {},
       barSeries: {
-        tokyo:  Array.from({ length: 12 }, (_, i) => +(49810 + (i - 11) * 6).toFixed(1)),
-        london: Array.from({ length: 12 }, (_, i) => +(49740 + (i - 11) * 7).toFixed(1)),
-        us:     Array.from({ length: 12 }, (_, i) => +(49774.9 + (i - 11) * 12).toFixed(1))
+        tokyo:  makeSeedSeries(49810, false, 0.72),
+        london: makeSeedSeries(49740, false, 0.92),
+        us:     makeSeedSeries(49774.9, false, 1.25)
       }
     };
 
@@ -602,17 +613,10 @@
         entry
       );
 
-      if (!isBull) {
-        return {
-          topWick,
-          lowWick,
-          sl: +(topWick + bufferPts).toFixed(1)
-        };
-      }
       return {
         topWick,
         lowWick,
-        sl: +(lowWick - bufferPts).toFixed(1)
+        sl: !isBull ? +(topWick + bufferPts).toFixed(1) : +(lowWick - bufferPts).toFixed(1)
       };
     }
 
@@ -620,7 +624,7 @@
       if (!force && livePriceState.frozenSnapshots[key]) return;
       const baseSeries = (livePriceState.barSeries[key] && livePriceState.barSeries[key].length)
         ? livePriceState.barSeries[key]
-        : Array.from({ length: 12 }, (_, i) => +(Number(s.entry || livePriceState.price) + (i - 11) * 4).toFixed(1));
+        : makeSeedSeries(Number(s.entry || livePriceState.price), false, SESSION_META[key]?.volScale || 1);
 
       livePriceState.frozenSnapshots[key] = {
         series: [...baseSeries],
@@ -651,8 +655,9 @@
 
         const state = getSessionState(key);
         if (state === "CLOSED") {
+          captureFreezeSnapshot(key, s, false);
           const snap = livePriceState.frozenSnapshots[key];
-          if (snap && s.entry != null) {
+          if (snap && snap.entry != null) {
             Object.assign(s, {
               entry: snap.entry, sl: snap.sl, tp: snap.tp,
               slBufferPts: snap.slBufferPts,
@@ -677,9 +682,7 @@
         if (!force && !missingLevels && !drifted) return;
 
         if (!livePriceState.barSeries[key]?.length) {
-          livePriceState.barSeries[key] = Array.from({ length: 12 }, (_, i) =>
-            +(px + (isBull ? (i - 11) * 8 : (11 - i) * 8) + (Math.random() - 0.5) * 18).toFixed(1)
-          );
+          livePriceState.barSeries[key] = makeSeedSeries(px, isBull, def.volScale);
         }
 
         const zone  = getFreshResistanceZone(livePriceState.barSeries[key], s, px, isBull);
@@ -707,10 +710,6 @@
           m3High: +(lo + span * 0.62).toFixed(1),
           m3Low:  +(lo + span * 0.38).toFixed(1)
         });
-
-        if (state === "CLOSED") {
-          captureFreezeSnapshot(key, s, false);
-        }
       });
     }
 
@@ -783,7 +782,7 @@
 
       const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
         ? livePriceState.frozenSnapshots[key].series
-        : (livePriceState.barSeries[key] || Array(12).fill(livePriceState.price));
+        : (livePriceState.barSeries[key] || makeSeedSeries(Number(entry) || livePriceState.price, false, scale));
       const lastPrice = Number(closes[closes.length - 1] ?? entry);
 
       const entryNum = Number(entry) || lastPrice;
@@ -796,7 +795,7 @@
 
       const coreMin = Math.min(entryNum, slNum, tpNum, zLow, ...closes);
       const coreMax = Math.max(entryNum, slNum, tpNum, zHigh, ...closes);
-      const rawSpan = Math.max(60, coreMax - coreMin);
+      const rawSpan = Math.max(80, coreMax - coreMin);
       const pad     = rawSpan * 0.14;
       const viewLo  = coreMin - pad;
       const viewHi  = coreMax + pad;
@@ -822,26 +821,16 @@
            <text x="28" y="${(zTop + 11).toFixed(1)}" fill="#fda4af" font-family="monospace" font-size="8.5" font-weight="bold">FRESH RES ${zLow.toFixed(0)}–${zHigh.toFixed(0)}</text>`
         : "";
 
-      const w = getSessionWicks(sessionObj || { wickHigh, wickLow });
-      const wickOverlays = w.levels
-        .filter((lvl) => lvl.price >= viewLo && lvl.price <= viewHi)
-        .map((lvl) => {
-          const y = toY(lvl.price).toFixed(1);
-          const stroke = lvl.tf === "1D" ? "#38bdf8" : lvl.tf === "4H" ? "#f59e0b" : "#94a3b8";
-          return `<line x1="24" y1="${y}" x2="616" y2="${y}" stroke="${stroke}" stroke-opacity="0.28" stroke-dasharray="3 5" stroke-width="1"/>
-                  <text x="28" y="${(Number(y) - 3).toFixed(1)}" fill="${stroke}" font-family="monospace" font-size="8.5">${lvl.tf} ${lvl.price.toFixed(0)}</text>`;
-        })
-        .join("");
-
       const candles = closes.map((closeP, i) => {
-        const openP = i === 0 ? entryNum : Number(closes[i - 1]);
+        const prevP = i === 0 ? Number(closes[0]) - (isBuy ? -6 : 6) : Number(closes[i - 1]);
+        const openP = (prevP + Number(closeP)) / 2;
         const o = toY(openP);
         const c = toY(closeP);
         const body = Math.abs(c - o);
-        const minBody = i === closes.length - 1 ? 9 : 6;
-        const drawH = Math.max(minBody, body);
+        const minBody = i === closes.length - 1 ? 8 : 5;
+        const drawH = Math.max(minBody, Math.min(34, body));
         const topY = body < minBody ? (o + c) / 2 - drawH / 2 : Math.min(o, c);
-        const wickPad = (7 + ((i * 5) % 9)) * scale;
+        const wickPad = (6 + ((i * 5) % 8)) * scale;
         const h = Math.max(chartTop, topY - wickPad);
         const l = Math.min(chartBot, topY + drawH + wickPad);
         const col = closeP >= openP ? "#10b981" : "#f43f5e";
@@ -866,8 +855,6 @@
         <rect x="24" y="${tpTop.toFixed(1)}" width="592" height="${tpH.toFixed(1)}" fill="#10b981" fill-opacity="0.14"/>
         <rect x="24" y="${slTop.toFixed(1)}" width="592" height="${slH.toFixed(1)}" fill="#f43f5e" fill-opacity="0.15"/>
         ${zoneRect}
-
-        ${wickOverlays}
 
         <line x1="24" y1="${tpY.toFixed(1)}" x2="616" y2="${tpY.toFixed(1)}" stroke="#10b981" stroke-width="1.3" stroke-dasharray="5 3"/>
         <text x="612" y="${(tpY - 4).toFixed(1)}" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">TP ${tpNum.toFixed(1)}</text>
@@ -903,7 +890,7 @@
       const anyLive = ["tokyo", "london", "us"].some((k) => getSessionState(k) === "LIVE");
       if (anyLive) {
         livePriceState.prevPrice = livePriceState.price;
-        const drift = (Math.random() - 0.51) * 26;
+        const drift = (Math.random() - 0.5) * 18;
         livePriceState.price = Math.max(40000, Math.min(60000, Number((livePriceState.price + drift).toFixed(1))));
         document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       }
@@ -914,7 +901,8 @@
         const s = sessions[key];
         if (!s || getSessionState(key) !== "LIVE") return;
         const series = livePriceState.barSeries[key];
-        const nextClose = Number((livePriceState.price + (Math.random() - 0.5) * 28).toFixed(1));
+        const anchor = Number(s.entry) || livePriceState.price;
+        const nextClose = Number((anchor - 28 + (Math.random() - 0.5) * 26).toFixed(1));
         if (Math.random() < 0.24) {
           series.shift();
           series.push(nextClose);
@@ -928,13 +916,8 @@
 
     function openSnipModalFromBox(boxEl, title) {
       const body = document.getElementById("snipModalBody");
-      const img = boxEl.querySelector("img.snip-img");
       const svg = boxEl.querySelector("svg.snip-svg");
-      if (img && img.dataset.loaded === "1") {
-        body.innerHTML = `<img src="${img.src}" alt="${title}" />`;
-      } else if (svg) {
-        body.innerHTML = svg.outerHTML;
-      }
+      if (svg) body.innerHTML = svg.outerHTML;
       document.getElementById("snipModalTitle").textContent = title;
       document.getElementById("snipModal").classList.add("open");
     }
@@ -981,11 +964,12 @@
       const input = document.getElementById("slPts");
       if (!input || !slPts) return;
       activeCalcKey = key;
-      input.value = Math.round(Number(slPts));
-      document.getElementById("calcSessionLabel").textContent = `Synced to ${label} (${Math.round(Number(slPts))} pts)`;
+      const rounded = Math.max(1, Math.round(Number(slPts)));
+      input.value = rounded;
+      document.getElementById("calcSessionLabel").textContent = `Synced to ${label} (${rounded} pts)`;
       document.querySelectorAll(".s-card").forEach((el) => el.classList.toggle("selected-calc", el.dataset.session === key));
       calcRisk();
-      showToast(`Calc synced to ${label}: ${input.value} pts`);
+      showToast(`Calc synced to ${label}: ${rounded} pts`);
     }
 
     function scoreSession(s) {
@@ -1166,8 +1150,8 @@
         const isBuy = tpVal > entryVal;
         const dir = isBuy ? "BUY" : "SELL";
         const cls = isBuy ? "buy" : "sell";
-        const riskPts = Math.abs(entryVal - slVal);
-        const rewPts = Math.abs(tpVal - entryVal);
+        const riskPts = +Math.abs(entryVal - slVal).toFixed(1);
+        const rewPts  = +Math.abs(tpVal - entryVal).toFixed(1);
         const rr = riskPts > 0 ? (rewPts / riskPts).toFixed(2) : "—";
         const score = scoreSession({ ...s, entry: entryVal, sl: slVal, tp: tpVal });
         const selected = activeCalcKey === key ? "selected-calc" : "";
@@ -1219,14 +1203,14 @@
                 <div class="v" style="color:var(--rose)">${slVal.toLocaleString()}</div>
               </div>
               <div class="lvl" onclick="copyVal('${m.name} TP', ${tpVal})">
-                <div class="k"><span>TP (${rewPts} pts)</span><span>COPY</span></div>
+                <div class="k"><span>TP (${rewPts.toFixed(0)} pts)</span><span>COPY</span></div>
                 <div class="v" style="color:var(--emerald)">${tpVal.toLocaleString()}</div>
               </div>
             </div>
 
             <div class="s-foot">
               <span>RES: ${zoneLow.toFixed(0)}–${zoneHigh.toFixed(0)}</span>
-              <button class="btn-sync-sl" onclick="selectSessionForCalc('${key}', ${riskPts}, '${m.name}')">SYNC ${riskPts}PT SL</button>
+              <button class="btn-sync-sl" onclick="selectSessionForCalc('${key}', ${Math.round(riskPts)}, '${m.name}')">SYNC ${Math.round(riskPts)}PT SL</button>
             </div>
           </article>
         `;
@@ -1245,7 +1229,7 @@
           livePriceState.price = feedPx;
           livePriceState.prevPrice = feedPx;
         }
-        anchorIfDrifted(data, livePriceState.price, 120, false);
+        anchorIfDrifted(data, livePriceState.price, 120, true);
         dot.className = "dot";
         text.textContent = "FEED SYNCED";
         document.getElementById("updatedAt").textContent = data.updatedAt || "LIVE";
@@ -1253,7 +1237,7 @@
         renderQuad(data);
         renderSessions(data);
       } catch {
-        anchorIfDrifted(FALLBACK, livePriceState.price, 120, false);
+        anchorIfDrifted(FALLBACK, livePriceState.price, 120, true);
         dot.className = "dot warn";
         text.textContent = "FALLBACK ACTIVE";
         document.getElementById("updatedAt").textContent = FALLBACK.updatedAt;
