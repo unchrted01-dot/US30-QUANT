@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v3.9 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.0 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -385,7 +385,6 @@
     .s-time { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .mode-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); }
 
-    /* 1. Blinking cyan LIVE badge */
     .live-tag {
       display: inline-block;
       margin-left: 7px;
@@ -496,14 +495,14 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v3.9</h1>
-          <div class="sub">3D Orbital HUD // Blinking LIVE + Live-Price Candle Engine</div>
+          <h1>US30-QUANT v4.0</h1>
+          <div class="sub">3D Orbital HUD // Dynamic Live-Anchored Intraday Bias</div>
         </div>
       </div>
 
       <div class="hud-metrics">
         <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">SYNCING...</span></div>
-        <div class="pill live-price"><span>US30:</span><strong id="livePriceVal">49,743.9</strong></div>
+        <div class="pill live-price"><span>US30:</span><strong id="livePriceVal">49,774.9</strong></div>
         <div class="pill"><span>PHT:</span><strong id="clockPht">--:--:--</strong></div>
         <div class="pill"><span>FEED:</span><strong id="updatedAt">—</strong></div>
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
@@ -539,7 +538,7 @@
 
     <div class="sec-title">
       <h2>// 3-Session Intraday Setups &amp; Candle Snips</h2>
-      <span>Live Cyan Blink • Real-Time Price-Driven Candles &amp; 1D/4H/3m Wicks</span>
+      <span>Live Cyan Blink • Auto-Reanchored Intraday Levels &amp; 1D/4H/3m Wicks</span>
     </div>
     <section class="sessions-grid" id="sessionsGrid"></section>
 
@@ -573,7 +572,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v3.9 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.0 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
     </footer>
   </div>
 
@@ -597,14 +596,19 @@
     let latestFeedData = null;
     let activeCalcKey = null;
 
-    // Live price engine state (anchored to feed livePrice/spot or active session entry)
+    const SESSION_SPECS = {
+      tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, volScale: 0.72 },
+      london: { entryOff: 45, slPts: 140, tpPts: 260, half: 280, volScale: 0.92 },
+      us:     { entryOff: 55, slPts: 180, tpPts: 360, half: 360, volScale: 1.25 }
+    };
+
     const livePriceState = {
-      price: 49743.9,
-      prevPrice: 49743.9,
+      price: 49774.9,
+      prevPrice: 49774.9,
       barSeries: {
-        tokyo:  [49960, 49940, 49915, 49880, 49910, 49870, 49855, 49890, 49840, 49810, 49795, 49775],
-        london: [49240, 49210, 49175, 49140, 49185, 49120, 49095, 49130, 49060, 49020, 48995, 48970],
-        us:     [50180, 50120, 50040, 49960, 50050, 49920, 49870, 49930, 49830, 49790, 49760, 49743.9]
+        tokyo:  Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 4).toFixed(1)),
+        london: Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 5).toFixed(1)),
+        us:     Array.from({ length: 12 }, (_, i) => +(49774.9 - i * 6).toFixed(1))
       }
     };
 
@@ -641,14 +645,16 @@
     }
 
     const FALLBACK = {
-      updatedAt: "2026-12-31 23:38 PHT",
-      livePrice: 49743.9,
+      updatedAt: "AUTO (LIVE-ANCHORED)",
+      livePrice: null,
+      priceSource: "LIVE_STREAM",
+      anchorRule: "DYNAMIC_LIVE_PRICE",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
       sessions: {
-        tokyo: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (100-200 pts)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, d1High: 50600, d1Low: 49600, h4High: 50380, h4Low: 49820, m3High: 50140, m3Low: 49860, entry: 49940, sl: 50040, tp: 49760, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
-        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection to S1 (2-4x < US)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50585, wickLow: 49600, d1High: 50585, d1Low: 49600, h4High: 49420, h4Low: 48880, m3High: 49310, m3Low: 48960, entry: 49210, sl: 49350, tp: 48930, status: "APPROVED", snip: "./snips/london-3m.png" },
-        us: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Wide Range R1 to S1 Expansion", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", wickHigh: 50600, wickLow: 49600, d1High: 50600, d1Low: 49600, h4High: 50460, h4Low: 49450, m3High: 50380, m3Low: 49520, entry: 50120, sl: 50540, tp: 49360, status: "APPROVED", snip: "./snips/us-3m.png" }
+        tokyo:  { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m Fresh S/R (110 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 35, slPts: 110, tpPts: 190, wickHalfRangePts: 220, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/tokyo-3m.png" },
+        london: { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> 3m R1 Rejection (140 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 45, slPts: 140, tpPts: 260, wickHalfRangePts: 280, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/london-3m.png" },
+        us:     { mode: "INTRADAY_3M", timeframe: "1D/4H Short -> Intraday R1 to S1 (180 pt SL)", htf: "BEARISH", sweep: "BEARISH", trigger3m: "BEARISH", entryOffsetPts: 55, slPts: 180, tpPts: 360, wickHalfRangePts: 360, entry: null, sl: null, tp: null, wickHigh: null, wickLow: null, status: "APPROVED", snip: "./snips/us-3m.png" }
       }
     };
 
@@ -666,9 +672,50 @@
       { id: "LEAD 05", title: "Risk & Governance", sub: "Intraday SL/TP Auditor", task: "Locks point risk limits and signs off APPROVED setups.", state: "ACTIVE • SIGNED OFF" }
     ];
 
+    function anchorIfDrifted(data, livePx, maxDriftPts = 120, force = false) {
+      const px = Number(livePx);
+      if (!Number.isFinite(px) || !data?.sessions) return;
+
+      Object.entries(SESSION_SPECS).forEach(([key, def]) => {
+        const s = data.sessions[key];
+        if (!s) return;
+
+        const entryOff = Number(s.entryOffsetPts ?? def.entryOff);
+        const slPts    = Number(s.slPts ?? def.slPts);
+        const tpPts    = Number(s.tpPts ?? def.tpPts);
+        const half     = Number(s.wickHalfRangePts ?? def.half);
+        const isBull   = String(s.trigger3m || s.htf || "").toUpperCase().includes("BULL");
+
+        const missingLevels = s.entry == null || s.sl == null || s.tp == null || s.wickHigh == null || s.wickLow == null;
+        const drifted = Math.abs(px - Number(s.entry)) > maxDriftPts;
+        if (!force && !missingLevels && !drifted) return;
+
+        const entry = +(isBull ? px - entryOff : px + entryOff).toFixed(1);
+        const sl    = +(isBull ? entry - slPts : entry + slPts).toFixed(1);
+        const tp    = +(isBull ? entry + tpPts : entry - tpPts).toFixed(1);
+        const hi    = +(px + half).toFixed(1);
+        const lo    = +(px - half).toFixed(1);
+        const span  = hi - lo;
+
+        Object.assign(s, {
+          entry, sl, tp,
+          wickHigh: hi, wickLow: lo,
+          d1High: hi, d1Low: lo,
+          h4High: +(lo + span * 0.78).toFixed(1),
+          h4Low:  +(lo + span * 0.22).toFixed(1),
+          m3High: +(lo + span * 0.62).toFixed(1),
+          m3Low:  +(lo + span * 0.38).toFixed(1)
+        });
+
+        livePriceState.barSeries[key] = Array.from({ length: 12 }, (_, i) =>
+          +(px + (isBull ? (i - 11) * 4 : (11 - i) * 4) + (Math.random() - 0.5) * 8).toFixed(1)
+        );
+      });
+    }
+
     function getSessionWicks(s) {
-      const hi = Number(s.wickHigh) || 50600;
-      const lo = Number(s.wickLow) || 49600;
+      const hi = Number(s.wickHigh) || (livePriceState.price + 360);
+      const lo = Number(s.wickLow)  || (livePriceState.price - 360);
       const span = Math.max(1, hi - lo);
       const d1High = Number(s.d1High ?? hi);
       const d1Low  = Number(s.d1Low  ?? lo);
@@ -729,13 +776,12 @@
     }
 
     function buildCandleSvgMarkup(key, label, dir, entry, sl, tp, wickHigh, wickLow, sessionObj) {
-      const isBuy = dir === "BUY";
-      const scale = (SESSION_META[key] && SESSION_META[key].volScale) || 1;
+      const scale = (SESSION_SPECS[key] && SESSION_SPECS[key].volScale) || 1;
       const chartTop = 44, chartBot = 204, span = chartBot - chartTop;
 
-      const w = getSessionWicks(sessionObj || { wickHigh, wickLow, d1High: wickHigh, d1Low: wickLow });
-      const lo = Number(wickLow) || 49600;
-      const hi = Number(wickHigh) || 50600;
+      const w = getSessionWicks(sessionObj || { wickHigh, wickLow });
+      const lo = Number(wickLow) || (livePriceState.price - 360);
+      const hi = Number(wickHigh) || (livePriceState.price + 360);
       const toY = (p) => {
         const ratio = Math.max(0, Math.min(1, (Number(p) - lo) / Math.max(1, hi - lo)));
         return chartBot - ratio * span;
@@ -749,7 +795,7 @@
                 <text x="614" y="${(Number(y) - 3).toFixed(1)}" text-anchor="end" fill="${stroke}" font-family="monospace" font-size="9">${lvl.tf} WICK</text>`;
       }).join("");
 
-      const closes = livePriceState.barSeries[key] || [entry, entry, entry, entry, entry, entry, entry, entry, entry, entry, entry, livePriceState.price];
+      const closes = livePriceState.barSeries[key] || Array(12).fill(livePriceState.price);
       const candles = closes.map((closeP, i) => {
         const openP = i === 0 ? Number(entry) : closes[i - 1];
         const o = toY(openP);
@@ -788,19 +834,20 @@
     }
 
     function tickLivePrices() {
+      const data = latestFeedData || FALLBACK;
       livePriceState.prevPrice = livePriceState.price;
       const drift = (Math.random() - 0.51) * 18.5;
-      livePriceState.price = Math.max(48500, Math.min(51000, Number((livePriceState.price + drift).toFixed(1))));
+      livePriceState.price = Math.max(40000, Math.min(60000, Number((livePriceState.price + drift).toFixed(1))));
       document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-      const data = latestFeedData || FALLBACK;
+      anchorIfDrifted(data, livePriceState.price, 120, false);
+
       const sessions = data.sessions || {};
-      ["tokyo", "london", "us"].forEach((key, idx) => {
+      ["tokyo", "london", "us"].forEach((key) => {
         const s = sessions[key];
         if (!s) return;
         const series = livePriceState.barSeries[key];
-        const offset = idx === 2 ? 0 : (Number(s.entry) - Number(sessions.us?.entry || 50120));
-        const nextClose = Number((livePriceState.price + offset + (Math.random() - 0.5) * 6).toFixed(1));
+        const nextClose = Number((livePriceState.price + (Math.random() - 0.5) * 8).toFixed(1));
         if (Math.random() < 0.22) {
           series.shift();
           series.push(nextClose);
@@ -1115,19 +1162,24 @@
         const res = await fetch(`./leads-feed.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Feed offline");
         const data = await res.json();
-        if (Number(data.livePrice || data.spot)) {
-          livePriceState.price = Number(data.livePrice || data.spot);
-          livePriceState.prevPrice = livePriceState.price;
+        const feedPx = Number(data.livePrice ?? data.spot);
+        if (Number.isFinite(feedPx) && feedPx > 0) {
+          livePriceState.price = feedPx;
+          livePriceState.prevPrice = feedPx;
         }
+        anchorIfDrifted(data, livePriceState.price, 120, false);
         dot.className = "dot";
         text.textContent = "FEED SYNCED";
         document.getElementById("updatedAt").textContent = data.updatedAt || "LIVE";
+        document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         renderQuad(data);
         renderSessions(data);
       } catch {
+        anchorIfDrifted(FALLBACK, livePriceState.price, 120, false);
         dot.className = "dot warn";
         text.textContent = "FALLBACK ACTIVE";
         document.getElementById("updatedAt").textContent = FALLBACK.updatedAt;
+        document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
         renderQuad(FALLBACK);
         renderSessions(FALLBACK);
       }
