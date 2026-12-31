@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>US30-QUANT v4.8 // 3D Orbital AI Quad Command Center</title>
+  <title>US30-QUANT v4.9 // 3D Orbital AI Quad Command Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -118,7 +118,7 @@
     .pill.live-price { border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
 
     .tv-sync-input {
-      width: 96px;
+      width: 98px;
       background: rgba(2, 6, 23, 0.95);
       border: 1px solid rgba(56, 189, 248, 0.5);
       border-radius: 7px;
@@ -368,25 +368,25 @@
       <div class="brand">
         <div class="hex-logo">Q30</div>
         <div>
-          <h1>US30-QUANT v4.8</h1>
-          <div class="sub">3D Orbital HUD // TV-Synced Active Price + postMessage Bridge</div>
+          <h1>US30-QUANT v4.9</h1>
+          <div class="sub">3D Orbital HUD // Stream + Poll + Bridge Price Sync</div>
         </div>
       </div>
 
       <div class="hud-metrics">
-        <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">SYNCING...</span></div>
-        <div class="pill live-price"><span>TV US30:</span><strong id="livePriceVal">49,303.9</strong></div>
-        <input type="number" step="0.1" id="tvPriceInput" class="tv-sync-input" value="49303.9" aria-label="TradingView US30 Price" />
+        <div class="pill"><span class="dot" id="feedDot"></span><span id="feedText">WAITING...</span></div>
+        <div class="pill live-price"><span>US30:</span><strong id="livePriceVal">—</strong></div>
+        <input type="number" step="0.1" id="tvPriceInput" class="tv-sync-input" placeholder="Paste PX" aria-label="TradingView US30 Price" />
         <button class="btn-sync" onclick="applyTvPriceFromInput()">SET PX</button>
         <div class="pill"><span>PHT:</span><strong id="clockPht">--:--:--</strong></div>
-        <div class="pill"><span>FEED:</span><strong id="updatedAt">—</strong></div>
+        <div class="pill"><span>SRC:</span><strong id="updatedAt">—</strong></div>
         <button class="btn-sync" onclick="loadFeed()">↻ REFRESH</button>
       </div>
     </header>
 
     <div class="sec-title">
       <h2>// Live TradingView Chart</h2>
-      <span>CAPITALCOM:US30 • Cross-origin iframe cannot expose live ticks; use SET PX or postMessage</span>
+      <span>CAPITALCOM:US30 • Cross-origin iframe blocks direct tick read; feed via JSON, WS, postMessage, or BroadcastChannel</span>
     </div>
     <section class="tv-panel pop-3d">
       <div class="tv-toolbar">
@@ -447,7 +447,7 @@
     <section class="leads-grid" id="leadsGrid"></section>
 
     <footer>
-      US30-QUANT v4.8 • 3D Orbital HUD + Automated Feed: <code>./leads-feed.json</code>
+      US30-QUANT v4.9 • Feed: <code>./leads-feed.json</code> (2s poll) • Bridge: <code>postMessage</code> / <code>BroadcastChannel("us30-quant-price")</code> • Optional <code>?stream=wss://...</code>
     </footer>
   </div>
 
@@ -466,12 +466,11 @@
   <script src="https://s3.tradingview.com/tv.js"></script>
   <script>
     const TV_SYMBOL = "CAPITALCOM:US30";
-    const STORAGE_PX_KEY = "us30_quant_tv_price";
     let tvInterval = "3";
     let selectedOrbIndex = 0;
     let latestFeedData = null;
     let activeCalcKey = null;
-    let tvBridgeLocked = false;
+    let lastTickMs = 0;
 
     const SESSION_SPECS = {
       tokyo:  { entryOff: 35, slPts: 110, tpPts: 190, half: 220, slBufferPts: 30, volScale: 0.72 },
@@ -487,54 +486,63 @@
 
     function makeSeedSeries(center, isBull, scale = 1) {
       const out = [];
-      let cur = center + (isBull ? -48 * scale : 48 * scale);
+      let cur = center + (isBull ? -36 * scale : 36 * scale);
       for (let i = 0; i < 12; i++) {
-        const wave = Math.sin(i * 0.9) * 18 * scale;
-        const step = (isBull ? 5.5 : -5.5) * scale + wave * 0.25;
+        const wave = Math.sin(i * 0.9) * 14 * scale;
+        const step = (isBull ? 4 : -4) * scale + wave * 0.22;
         cur = +(cur + step).toFixed(1);
         out.push(cur);
       }
+      out[out.length - 1] = +Number(center).toFixed(1);
       return out;
     }
 
-    const savedPx = Number(localStorage.getItem(STORAGE_PX_KEY));
-    const initialPx = Number.isFinite(savedPx) && savedPx > 10000 ? savedPx : 49303.9;
-
     const livePriceState = {
-      price: initialPx,
-      prevPrice: initialPx,
+      price: null,
+      prevPrice: null,
       frozenSnapshots: {},
-      barSeries: {
-        tokyo:  makeSeedSeries(initialPx + 35, false, 0.72),
-        london: makeSeedSeries(initialPx - 35, false, 0.92),
-        us:     makeSeedSeries(initialPx, false, 1.25)
-      }
+      barSeries: { tokyo: [], london: [], us: [] }
     };
 
-    function syncPriceToTv(px, sourceLabel = "TV_SYNC") {
+    function ingestPrice(px, sourceLabel = "LIVE", { reanchor = true, notify = false } = {}) {
       const num = Number(px);
       if (!Number.isFinite(num) || num <= 10000) return;
-      livePriceState.prevPrice = livePriceState.price;
+
+      const prev = livePriceState.price ?? num;
+      livePriceState.prevPrice = prev;
       livePriceState.price = +num.toFixed(1);
-      tvBridgeLocked = true;
-      localStorage.setItem(STORAGE_PX_KEY, String(livePriceState.price));
+      lastTickMs = Date.now();
+
+      document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+      document.getElementById("updatedAt").textContent = sourceLabel;
 
       const input = document.getElementById("tvPriceInput");
       if (input && document.activeElement !== input) input.value = livePriceState.price.toFixed(1);
-      document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      document.getElementById("updatedAt").textContent = sourceLabel;
 
       const data = latestFeedData || FALLBACK;
       ["tokyo", "london", "us"].forEach((key) => {
-        if (getSessionState(key) === "LIVE") {
-          const scale = SESSION_META[key]?.volScale || 1;
+        if (getSessionState(key) === "CLOSED") return;
+        const scale = SESSION_META[key]?.volScale || 1;
+        if (!livePriceState.barSeries[key]?.length) {
           livePriceState.barSeries[key] = makeSeedSeries(livePriceState.price, false, scale);
+        } else {
+          const series = livePriceState.barSeries[key];
+          if (Math.abs(livePriceState.price - series[series.length - 1]) > 180) {
+            series.shift();
+            series.push(livePriceState.price);
+          } else {
+            series[series.length - 1] = livePriceState.price;
+          }
         }
       });
-      anchorIfDrifted(data, livePriceState.price, 0, true);
+
+      if (reanchor) anchorIfDrifted(data, livePriceState.price, 120, false);
       renderQuad(data);
       renderSessions(data);
-      showToast(`Active price synced to TV: ${livePriceState.price.toFixed(1)}`);
+      if (notify) showToast(`Price synced (${sourceLabel}): ${livePriceState.price.toFixed(1)}`);
     }
 
     function applyTvPriceFromInput() {
@@ -543,16 +551,42 @@
         showToast("Enter a valid US30 price");
         return;
       }
-      syncPriceToTv(val, "TV_MANUAL");
+      ingestPrice(val, "MANUAL", { reanchor: true, notify: true });
     }
 
-    window.addEventListener("message", (event) => {
-      const d = event.data;
+    function handleBridgePayload(d, defaultSrc) {
       if (!d || typeof d !== "object") return;
-      if (d.type === "TV_PRICE" && Number.isFinite(Number(d.price))) {
-        syncPriceToTv(Number(d.price), "TV_BRIDGE");
+      const px = d.price ?? d.livePrice ?? d.last ?? d.close;
+      if (Number.isFinite(Number(px))) {
+        ingestPrice(Number(px), d.source || defaultSrc, { reanchor: true, notify: false });
       }
-    });
+    }
+
+    window.addEventListener("message", (event) => handleBridgePayload(event.data, "POSTMSG"));
+
+    if ("BroadcastChannel" in window) {
+      const bc = new BroadcastChannel("us30-quant-price");
+      bc.onmessage = (ev) => handleBridgePayload(ev.data, "BC");
+    }
+
+    function connectOptionalStream() {
+      const params = new URLSearchParams(location.search);
+      const url = params.get("stream") || window.US30_STREAM_URL;
+      if (!url) return;
+      try {
+        const ws = new WebSocket(url);
+        ws.onmessage = (ev) => {
+          try {
+            handleBridgePayload(JSON.parse(ev.data), "WS");
+          } catch {
+            const n = Number(ev.data);
+            if (Number.isFinite(n)) ingestPrice(n, "WS", { reanchor: true });
+          }
+        };
+      } catch {
+        // Ignore invalid stream URL
+      }
+    }
 
     function getPhtHour() {
       const now = new Date();
@@ -617,9 +651,9 @@
     }
 
     const FALLBACK = {
-      updatedAt: "TV_SYNC",
+      updatedAt: "NO_FEED",
       livePrice: null,
-      priceSource: "EXTERNAL_FEED",
+      priceSource: "EXTERNAL_ONLY",
       anchorRule: "WICK_ANCHORED_SL_30",
       approvedBy: "Lead 05 - Risk",
       priority: "TECHNICAL_ANALYST_INTRADAY",
@@ -686,30 +720,23 @@
       if (!force && livePriceState.frozenSnapshots[key]) return;
       const baseSeries = (livePriceState.barSeries[key] && livePriceState.barSeries[key].length)
         ? livePriceState.barSeries[key]
-        : makeSeedSeries(Number(s.entry || livePriceState.price), false, SESSION_META[key]?.volScale || 1);
+        : makeSeedSeries(Number(s.entry || livePriceState.price || 0), false, SESSION_META[key]?.volScale || 1);
 
       livePriceState.frozenSnapshots[key] = {
         series: [...baseSeries],
-        entry: s.entry,
-        sl: s.sl,
-        tp: s.tp,
+        entry: s.entry, sl: s.sl, tp: s.tp,
         slBufferPts: s.slBufferPts,
-        zoneLow: s.zoneLow,
-        zoneHigh: s.zoneHigh,
-        wickHigh: s.wickHigh,
-        wickLow: s.wickLow,
-        d1High: s.d1High,
-        d1Low: s.d1Low,
-        h4High: s.h4High,
-        h4Low: s.h4Low,
-        m3High: s.m3High,
-        m3Low: s.m3Low
+        zoneLow: s.zoneLow, zoneHigh: s.zoneHigh,
+        wickHigh: s.wickHigh, wickLow: s.wickLow,
+        d1High: s.d1High, d1Low: s.d1Low,
+        h4High: s.h4High, h4Low: s.h4Low,
+        m3High: s.m3High, m3Low: s.m3Low
       };
     }
 
     function anchorIfDrifted(data, livePx, maxDriftPts = 120, force = false) {
       const px = Number(livePx);
-      if (!Number.isFinite(px) || !data?.sessions) return;
+      if (!Number.isFinite(px) || px <= 10000 || !data?.sessions) return;
 
       Object.entries(SESSION_SPECS).forEach(([key, def]) => {
         const s = data.sessions[key];
@@ -776,8 +803,8 @@
     }
 
     function getSessionWicks(s) {
-      const hi = Number(s.wickHigh) || (livePriceState.price + 360);
-      const lo = Number(s.wickLow)  || (livePriceState.price - 360);
+      const hi = Number(s.wickHigh) || ((livePriceState.price || 49300) + 360);
+      const lo = Number(s.wickLow)  || ((livePriceState.price || 49300) - 360);
       const span = Math.max(1, hi - lo);
       const d1High = Number(s.d1High ?? hi);
       const d1Low  = Number(s.d1Low  ?? lo);
@@ -844,10 +871,11 @@
 
       const closes = (isFrozen && livePriceState.frozenSnapshots[key]?.series?.length)
         ? livePriceState.frozenSnapshots[key].series
-        : (livePriceState.barSeries[key] || makeSeedSeries(Number(entry) || livePriceState.price, false, scale));
+        : (livePriceState.barSeries[key]?.length ? livePriceState.barSeries[key] : [entry]);
+      const hasLive = Number.isFinite(livePriceState.price);
       const lastPrice = isFrozen
         ? Number(closes[closes.length - 1] ?? entry)
-        : Number(livePriceState.price);
+        : (hasLive ? Number(livePriceState.price) : Number(entry));
 
       const entryNum = Number(entry) || lastPrice;
       const slNum    = Number(sl)    || entryNum;
@@ -904,8 +932,9 @@
                 <rect x="${x}" y="${topY.toFixed(1)}" width="14" height="${drawH.toFixed(1)}" rx="1.5" fill="${col}" fill-opacity="${isFrozen ? "0.65" : (isLast ? "1" : "0.9")}"/>`;
       }).join("");
 
-      const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= livePriceState.prevPrice ? "#38bdf8" : "#f472b6");
-      const tagText = isFrozen ? "3M FROZEN" : "3M TV";
+      const prevPx = livePriceState.prevPrice ?? lastPrice;
+      const liveColor = isFrozen ? "#94a3b8" : (lastPrice >= prevPx ? "#38bdf8" : "#f472b6");
+      const tagText = isFrozen ? "3M FROZEN" : (hasLive ? "3M SYNC" : "3M WAIT");
       const pxBadgeY = Math.abs(liveY - entryY) < 16
         ? (liveY <= entryY ? liveY - 22 : liveY + 10)
         : (liveY - 9);
@@ -941,44 +970,6 @@
         <text x="24" y="21" fill="${isFrozen ? "#94a3b8" : "#38bdf8"}" font-family="monospace" font-size="11.5" font-weight="bold">${label} • ${dir} (${tagText})</text>
         <text x="616" y="21" text-anchor="end" fill="#cbd5e1" font-family="monospace" font-size="10">E:${entryNum.toFixed(0)} SL:${slNum.toFixed(0)} TP:${tpNum.toFixed(0)}</text>
       </svg>`;
-    }
-
-    function tickLivePrices() {
-      const data = latestFeedData || FALLBACK;
-      const sessions = data.sessions || {};
-      const isExternalFeed = tvBridgeLocked || String(data.priceSource || "").toUpperCase() === "EXTERNAL_FEED";
-
-      ["tokyo", "london", "us"].forEach((key) => {
-        const s = sessions[key];
-        if (s && getSessionState(key) === "CLOSED") {
-          captureFreezeSnapshot(key, s, false);
-        }
-      });
-
-      const anyLive = ["tokyo", "london", "us"].some((k) => getSessionState(k) === "LIVE");
-      if (anyLive && !isExternalFeed) {
-        livePriceState.prevPrice = livePriceState.price;
-        const drift = (Math.random() - 0.5) * 18;
-        livePriceState.price = Math.max(40000, Math.min(60000, Number((livePriceState.price + drift).toFixed(1))));
-        document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      }
-
-      anchorIfDrifted(data, livePriceState.price, 120, false);
-
-      ["tokyo", "london", "us"].forEach((key) => {
-        const s = sessions[key];
-        if (!s || getSessionState(key) !== "LIVE") return;
-        const series = livePriceState.barSeries[key];
-        const nextClose = Number(livePriceState.price.toFixed(1));
-        if (Math.random() < 0.24) {
-          series.shift();
-          series.push(nextClose);
-        } else {
-          series[series.length - 1] = nextClose;
-        }
-      });
-
-      renderSessions(data);
     }
 
     function openSnipModalFromBox(boxEl, title) {
@@ -1195,6 +1186,7 @@
 
     function renderSessions(data) {
       const sessions = data.sessions || {};
+      const fallbackAnchor = Number.isFinite(livePriceState.price) ? livePriceState.price : 49300;
       document.getElementById("sessionsGrid").innerHTML = ["tokyo", "london", "us"].map(key => {
         const s = sessions[key];
         if (!s) return "";
@@ -1205,11 +1197,11 @@
         if (isFrozen) captureFreezeSnapshot(key, s, false);
 
         const snap = isFrozen ? livePriceState.frozenSnapshots[key] : null;
-        const entryVal = Number(snap?.entry ?? s.entry);
-        const slVal    = Number(snap?.sl ?? s.sl);
-        const tpVal    = Number(snap?.tp ?? s.tp);
-        const hiVal    = Number(snap?.wickHigh ?? s.wickHigh);
-        const loVal    = Number(snap?.wickLow ?? s.wickLow);
+        const entryVal = Number(snap?.entry ?? s.entry ?? fallbackAnchor);
+        const slVal    = Number(snap?.sl ?? s.sl ?? (entryVal + 110));
+        const tpVal    = Number(snap?.tp ?? s.tp ?? (entryVal - 190));
+        const hiVal    = Number(snap?.wickHigh ?? s.wickHigh ?? (entryVal + 220));
+        const loVal    = Number(snap?.wickLow ?? s.wickLow ?? (entryVal - 220));
         const zoneLow  = Number(snap?.zoneLow ?? s.zoneLow ?? (entryVal - 12));
         const zoneHigh = Number(snap?.zoneHigh ?? s.zoneHigh ?? (entryVal + 24));
         const bufVal   = Number(snap?.slBufferPts ?? s.slBufferPts ?? 30);
@@ -1291,40 +1283,36 @@
         const res = await fetch(`./leads-feed.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("Feed offline");
         const data = await res.json();
+        latestFeedData = data;
+
         const feedPx = Number(data.livePrice ?? data.spot);
         if (Number.isFinite(feedPx) && feedPx > 10000) {
-          livePriceState.price = feedPx;
-          livePriceState.prevPrice = feedPx;
-          localStorage.setItem(STORAGE_PX_KEY, String(feedPx));
-          const input = document.getElementById("tvPriceInput");
-          if (input && document.activeElement !== input) input.value = feedPx.toFixed(1);
+          ingestPrice(feedPx, data.updatedAt || "JSON_FEED", { reanchor: true, notify: false });
+        } else {
+          anchorIfDrifted(data, livePriceState.price, 120, true);
+          renderQuad(data);
+          renderSessions(data);
         }
-        anchorIfDrifted(data, livePriceState.price, 120, true);
+
         dot.className = "dot";
         text.textContent = "FEED SYNCED";
-        document.getElementById("updatedAt").textContent = data.updatedAt || "LIVE";
-        document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-        renderQuad(data);
-        renderSessions(data);
       } catch {
-        anchorIfDrifted(FALLBACK, livePriceState.price, 120, true);
         dot.className = "dot warn";
-        text.textContent = tvBridgeLocked ? "TV SYNCED" : "FALLBACK ACTIVE";
-        document.getElementById("updatedAt").textContent = tvBridgeLocked ? "TV_SYNC" : FALLBACK.updatedAt;
-        document.getElementById("livePriceVal").textContent = livePriceState.price.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-        renderQuad(FALLBACK);
-        renderSessions(FALLBACK);
+        text.textContent = (Date.now() - lastTickMs < 15000) ? "BRIDGE SYNC" : "WAITING TV/FEED";
+        if (!latestFeedData) latestFeedData = FALLBACK;
+        renderQuad(latestFeedData);
+        renderSessions(latestFeedData);
       }
     }
 
-    document.getElementById("tvPriceInput").value = livePriceState.price.toFixed(1);
     mountTradingView(tvInterval);
     updateClock();
     setInterval(updateClock, 1000);
     calcRisk();
     renderLeads();
+    connectOptionalStream();
     loadFeed();
-    setInterval(tickLivePrices, 1600);
+    setInterval(loadFeed, 2000);
   </script>
 </body>
 </html>
